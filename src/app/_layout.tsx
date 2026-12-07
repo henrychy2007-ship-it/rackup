@@ -1,0 +1,31 @@
+import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
+import { Suspense } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+
+import { migrate } from '@/db/migrations';
+import { colors } from '@/ui/theme';
+
+function Splash() {
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <ActivityIndicator color={colors.felt} />
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <Suspense fallback={<Splash />}>
+      <SQLiteProvider databaseName="rackup.db" onInit={migrate} useSuspense>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+          <Stack.Screen name="index" />
+          {/* No swipe-back mid-test; the brief screen has an explicit Exit and progress is saved per tap. */}
+          <Stack.Screen name="test" options={{ gestureEnabled: false }} />
+        </Stack>
+      </SQLiteProvider>
+    </Suspense>
+  );
+}

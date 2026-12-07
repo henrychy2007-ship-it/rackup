@@ -9,12 +9,16 @@ import { BigButton } from '@/ui/components/BigButton';
 import { colors, space, tabular, type } from '@/ui/theme';
 
 interface Props {
-  skill: Skill;
+  /** Rating-test skill; supplies the default title and buttons. */
+  skill?: Skill;
   /** Results already logged for this skill, in order. */
   logged: readonly AttemptResult[];
   canUndo: boolean;
   onResult: (r: AttemptResult) => void;
   onUndo: () => void;
+  /** Overrides for drill logging; default to the rating-test skill. */
+  title?: string;
+  options?: readonly AttemptResult[];
 }
 
 const VARIANT = { make: 'primary', in: 'primary', close: 'neutral', miss: 'out', out: 'out' } as const;
@@ -23,7 +27,7 @@ const dotColor = (r: AttemptResult | undefined) =>
   r === undefined ? colors.border : r === 'make' || r === 'in' ? colors.felt : r === 'close' ? colors.warn : colors.outText;
 
 /** One-handed: status up top, giant targets in the bottom thumb zone, nothing else. */
-export function Logger({ skill, logged, canUndo, onResult, onUndo }: Props) {
+export function Logger({ skill, logged, canUndo, onResult, onUndo, title, options }: Props) {
   const shot = Math.min(logged.length + 1, ATTEMPTS_PER_SKILL);
 
   const tap = (r: AttemptResult) => {
@@ -36,7 +40,7 @@ export function Logger({ skill, logged, canUndo, onResult, onUndo }: Props) {
       <View style={styles.top}>
         <View style={styles.headRow}>
           <View style={styles.headText}>
-            <Text style={styles.skill}>{SKILL_BRIEFS[skill].name}</Text>
+            <Text style={styles.skill}>{title ?? (skill ? SKILL_BRIEFS[skill].name : '')}</Text>
             <Text style={[styles.count, tabular]} accessibilityLabel={`Shot ${shot} of ${ATTEMPTS_PER_SKILL}`}>
               {shot}/{ATTEMPTS_PER_SKILL}
             </Text>
@@ -71,7 +75,7 @@ export function Logger({ skill, logged, canUndo, onResult, onUndo }: Props) {
 
       <View style={styles.thumbZone}>
         <View style={styles.buttons}>
-          {RESULT_OPTIONS[skill].map((r) => (
+          {(options ?? (skill ? RESULT_OPTIONS[skill] : [])).map((r) => (
             <BigButton key={r} label={RESULT_LABELS[r]} variant={VARIANT[r]} fill onPress={() => tap(r)} />
           ))}
         </View>

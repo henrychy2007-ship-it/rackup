@@ -26,6 +26,9 @@ export default function RootLayout() {
           <Stack.Screen name="test" options={{ gestureEnabled: false }} />
           <Stack.Screen name="card" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="drills" />
+          <Stack.Screen name="drill/[id]" />
+          <Stack.Screen name="session" options={{ gestureEnabled: false }} />
         </Stack>
       </SQLiteProvider>
     </Suspense>

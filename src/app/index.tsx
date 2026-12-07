@@ -2,16 +2,23 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { drillById } from '@/content/drills';
 import { TEST_TIME_COPY } from '@/content/ratingTest';
+import type { RetestStatus } from '@/core/retest';
+import type { PlanSlot } from '@/core/sessionPlan';
+import { FLAME_DAYS, type WeekStatus } from '@/core/weekly';
 import { tierLabel } from '@/core/tiers';
-import { useLatestRating } from '@/db/hooks';
 import type { StoredRating } from '@/db/ratingTests';
+import { useFlameIgnite } from '@/features/home/useFlameIgnite';
+import { useHomeData, type HomeData } from '@/features/home/useHomeData';
 import { useTierReveal } from '@/features/rating/useTierReveal';
+import { reasonLabel } from '@/features/session/reasons';
 import { BigButton } from '@/ui/components/BigButton';
 import { Disclaimer } from '@/ui/components/Disclaimer';
 import { SkillBars } from '@/ui/components/SkillBars';
+import { Flame } from '@/ui/components/Flame';
 import { TierMark } from '@/ui/components/TierMark';
-import { colors, radius, space, tabular, type } from '@/ui/theme';
+import { colors, condensed, lounge, radius, space, tabular, type } from '@/ui/theme';
 
 const startTest = () => router.push('/test');
 
@@ -27,9 +34,10 @@ function TopBar() {
 }
 
 export default function Home() {
-  const latest = useLatestRating();
-  if (latest.status === 'loading') return <SafeAreaView style={styles.screen} />;
-  return latest.data ? <Tested rating={latest.data} /> : <Untested />;
+  const home = useHomeData();
+  if (home.status === 'loading') return <SafeAreaView style={styles.screen} />;
+  const { rating } = home.data;
+  return rating ? <Tested rating={rating} data={home.data} /> : <Untested />;
 }
 
 function Untested() {
@@ -47,7 +55,7 @@ function Untested() {
   );
 }
 
-function Tested({ rating }: { rating: StoredRating }) {
+function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
   const shimmerKey = useTierReveal(rating.tier);
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -68,20 +76,75 @@ function Tested({ rating }: { rating: StoredRating }) {
           <SkillBars skills={rating.skills} />
         </View>
 
+        {data.plan && <SessionHub plan={data.plan} inProgress={data.hallInProgress} />}
+
+        <WeekCard week={data.week} weeksInARow={data.weeksInARow} />
+
         <BigButton label="Share rating card" variant="neutral" onPress={() => router.push('/card')} />
 
-        <View style={[styles.card, styles.placeholder]}>
-          <Text style={styles.cardTitle}>Session hub</Text>
-          <Text style={styles.muted}>Practice sessions built from your weakest skill are coming next.</Text>
-        </View>
-
-        <Pressable onPress={startTest} hitSlop={12} accessibilityRole="button" style={styles.retake}>
-          <Text style={styles.retakeText}>Retake rating test</Text>
+        <Pressable onPress={() => router.push('/drills')} hitSlop={12} accessibilityRole="button" style={styles.retake}>
+          <Text style={styles.retakeText}>Drill library</Text>
         </Pressable>
+
+        <RetestLine status={data.retest} />
 
         <Disclaimer />
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function SessionHub({ plan, inProgress }: { plan: PlanSlot[]; inProgress: boolean }) {
+  return (
+    <View style={styles.hub}>
+      <Text style={[styles.hubTitle, condensed]}>HALL SESSION</Text>
+      <Text style={styles.hubSub}>3 drills, about 30 shots. Updates after each session you finish.</Text>
+      {plan.map((s, i) => {
+        const d = drillById(s.drillId);
+        return (
+          <View key={s.drillId} style={styles.planRow}>
+            <Text style={[styles.planNum, tabular]}>{i + 1}</Text>
+            <View style={styles.planText}>
+              <Text style={styles.planName}>{d?.name ?? s.drillId}</Text>
+              <Text style={styles.planReason}>{reasonLabel(s)}</Text>
+            </View>
+          </View>
+        );
+      })}
+      <BigButton label={inProgress ? 'Resume this session' : 'Start this session'} onPress={() => router.push('/session')} />
+    </View>
+  );
+}
+
+function WeekCard({ week, weeksInARow }: { week: WeekStatus; weeksInARow: number }) {
+  const ignite = useFlameIgnite(week);
+  return (
+    <View style={[styles.card, styles.weekCard]}>
+      <Flame lit={week.lit} ignite={ignite} size={44} />
+      <View style={styles.weekText}>
+        <Text style={[styles.cardTitle, tabular]}>
+          {Math.min(week.tableDays, FLAME_DAYS)}/{FLAME_DAYS} table days this week
+        </Text>
+        <Text style={[styles.muted, tabular]}>
+          {weeksInARow > 0 ? `${weeksInARow} ${weeksInARow === 1 ? 'week' : 'weeks'} in a row with a table day` : 'Any finished session counts as a table day.'}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function RetestLine({ status }: { status: RetestStatus }) {
+  if (status.state === 'locked') {
+    return (
+      <Text style={[styles.locked, tabular]}>
+        {status.completed}/{status.required} sessions completed to unlock re-test
+      </Text>
+    );
+  }
+  return (
+    <Pressable onPress={startTest} hitSlop={12} accessibilityRole="button" style={styles.retake}>
+      <Text style={styles.retakeText}>{status.state === 'resume' ? 'Resume rating test' : 'Retake rating test'}</Text>
+    </Pressable>
   );
 }
 
@@ -105,7 +168,24 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: space.md,
   },
-  placeholder: { gap: space.sm, borderStyle: 'dashed' },
+  hub: {
+    backgroundColor: lounge.emerald,
+    borderColor: lounge.emeraldRaised,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: space.md,
+    gap: space.md,
+  },
+  hubTitle: { color: colors.text, fontSize: 26, letterSpacing: 1 },
+  hubSub: { color: colors.text, fontSize: type.body, opacity: 0.85 },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  planNum: { color: lounge.zoneEdge, fontSize: 22, fontWeight: '900', width: 20 },
+  planText: { flex: 1 },
+  planName: { color: colors.text, fontSize: type.label, fontWeight: '700' },
+  planReason: { color: colors.text, fontSize: type.body, opacity: 0.75 },
+  weekCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  weekText: { flex: 1, gap: space.xs },
+  locked: { color: colors.muted, fontSize: type.body, textAlign: 'center' },
   cardTitle: { color: colors.text, fontSize: type.label, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: type.body, lineHeight: 22 },
   retake: { alignSelf: 'center', paddingVertical: space.sm },

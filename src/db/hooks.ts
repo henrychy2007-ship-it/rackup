@@ -5,10 +5,10 @@ import { useCallback, useState } from 'react';
 import { getLatestRating, type StoredRating } from './ratingTests';
 import { getTableDays, type TableDay } from './tableDays';
 
-type Loadable<T> = { status: 'loading' } | { status: 'ready'; data: T };
+export type Loadable<T> = { status: 'loading' } | { status: 'ready'; data: T };
 
 /** Runs `load` every time the screen gains focus, so data is fresh after returning from a flow. */
-function useFocusQuery<T>(
+export function useFocusQuery<T>(
   load: (db: ReturnType<typeof useSQLiteContext>) => Promise<T>,
   key = '',
 ): Loadable<T> {

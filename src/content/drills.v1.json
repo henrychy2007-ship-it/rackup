@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "D01", "number": 1, "name": "Short straight pot", "tag": "potting", "testLayout": false, "rated": true,
+      "shots": 10, "scoring": "pot",
+      "goal": "Groove a straight stroke on the easiest shot in pool.",
+      "setup": ["Object ball 1 diamond out from a foot corner, on the diagonal.", "Cue ball 1 diamond behind it, dead straight.", "Reset the same layout every shot."],
+      "scoringNote": "Make: the object ball drops without touching the jaws hard. Anything else is a Miss.",
+      "tip": { "x": 0, "y": 0, "label": "Center", "notes": ["Center ball, medium-soft speed.", "Bridge about a hand's length from the cue ball. Stay down until the ball drops."] },
+      "diagram": {
+        "cueBall": [1.5, 1.5], "objectBall": [0.7, 0.7], "pocket": [0, 0],
+        "paths": [
+          { "kind": "cue", "points": [[1.5, 1.5], [0.83, 0.83]] },
+          { "kind": "object", "points": [[0.7, 0.7], [0.1, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D02", "number": 2, "name": "Medium cut", "tag": "potting", "testLayout": true, "rated": true,
+      "shots": 10, "scoring": "pot",
+      "goal": "Make the medium cut from your rating test automatic.",
+      "setup": ["Object ball on the foot spot.", "Cue ball on the centre string, half a diamond off centre.", "Cut the object ball into the foot corner on the far side (about 30°)."],
+      "scoringNote": "Make: the object ball drops cleanly. Anything else is a Miss.",
+      "tip": { "x": 0, "y": 0, "label": "Center", "notes": ["Center ball. Pick the contact point before you get down.", "Smooth stroke; let the cue finish straight through."] },
+      "diagram": {
+        "cueBall": [1.5, 4], "objectBall": [2, 2], "pocket": [4, 0],
+        "paths": [
+          { "kind": "cue", "points": [[1.5, 4], [1.87, 2.13]] },
+          { "kind": "object", "points": [[2, 2], [3.9, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D03", "number": 3, "name": "Long pot", "tag": "potting", "testLayout": false, "rated": true,
+      "shots": 10, "scoring": "pot",
+      "goal": "Hold your line over a long distance.",
+      "setup": ["Object ball about 1 diamond out from a foot corner.", "Cue ball behind the head string, almost straight on.", "Reset the same layout every shot."],
+      "scoringNote": "Make: the object ball drops. Anything else is a Miss.",
+      "tip": { "x": 0, "y": 0, "label": "Center", "notes": ["Center ball, slightly firmer stroke.", "Keep your head completely still. Any side spin is magnified over a long shot."] },
+      "diagram": {
+        "cueBall": [0.9, 5.6], "objectBall": [3.4, 0.9], "pocket": [4, 0],
+        "paths": [
+          { "kind": "cue", "points": [[0.9, 5.6], [3.3, 1.05]] },
+          { "kind": "object", "points": [[3.4, 0.9], [3.9, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D04", "number": 4, "name": "Stop-shot zone", "tag": "speed", "testLayout": true, "rated": true,
+      "shots": 10, "scoring": "zone",
+      "goal": "Stop the cue ball dead where the object ball was.",
+      "setup": ["Straight-in shot to a corner pocket, object ball 1 diamond out.", "Cue ball about 3 diamonds behind it on the same line.", "The zone is 1 diamond long, centred where the object ball sat."],
+      "scoringNote": "In zone: pot and stop inside it. Close: within half a diamond of it. Missed the pot? Tap Out.",
+      "tip": { "x": 0, "y": -0.25, "label": "Stop", "notes": ["Half a tip below center.", "Firm enough that the cue ball is still sliding when it hits."] },
+      "diagram": {
+        "cueBall": [2.8, 2.8], "objectBall": [0.7, 0.7], "pocket": [0, 0],
+        "zone": { "shape": "circle", "at": [0.7, 0.7], "r": 0.5 },
+        "paths": [
+          { "kind": "cue", "points": [[2.8, 2.8], [0.83, 0.83]] },
+          { "kind": "object", "points": [[0.7, 0.7], [0.1, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D05", "number": 5, "name": "Draw to a distance zone", "tag": "speed", "testLayout": false, "rated": true,
+      "shots": 10, "scoring": "zone",
+      "goal": "Control how far the cue ball comes back.",
+      "setup": ["Straight-in shot to a corner pocket, object ball 1 diamond out.", "Cue ball 2 diamonds behind it on the same line.", "Zone: 1 diamond across, centred a little behind where the cue ball started."],
+      "scoringNote": "In zone: pot and draw back into it. Close: within half a diamond of it. Missed the pot? Tap Out.",
+      "tip": { "x": 0, "y": -0.65, "label": "Draw", "notes": ["One and a half tips below center.", "Low, level cue. Distance comes from a smooth acceleration, not a jab."] },
+      "diagram": {
+        "cueBall": [2.1, 2.1], "objectBall": [0.7, 0.7], "pocket": [0, 0],
+        "zone": { "shape": "circle", "at": [2.6, 2.6], "r": 0.5 },
+        "paths": [
+          { "kind": "cue", "points": [[2.1, 2.1], [0.83, 0.83]] },
+          { "kind": "cue", "points": [[0.92, 0.76], [2.68, 2.52]] },
+          { "kind": "object", "points": [[0.7, 0.7], [0.1, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D06", "number": 6, "name": "Follow to a zone", "tag": "cueBall", "testLayout": true, "rated": true,
+      "shots": 10, "scoring": "zone",
+      "goal": "Send the cue ball up table into a target band.",
+      "setup": ["Same layout as Medium cut.", "Pot it with follow: the cue ball comes off the foot rail and runs back up the table.", "Zone: a band 1 diamond deep across the table, centred on the head string. Mark the ends with chalk."],
+      "scoringNote": "In zone: pot and the cue ball stops in the band. Close: within half a diamond of it. Missed the pot? Tap Out.",
+      "tip": { "x": 0, "y": 0.6, "label": "Follow", "notes": ["One tip above center.", "Medium speed. Let the stroke finish forward; don't lift the cue."] },
+      "diagram": {
+        "cueBall": [1.5, 4], "objectBall": [2, 2], "pocket": [4, 0],
+        "zone": { "shape": "rect", "at": [0, 5.5], "w": 4, "h": 1 },
+        "paths": [
+          { "kind": "cue", "points": [[1.5, 4], [1.87, 2.13], [1.6, 0.1], [0.82, 6]] },
+          { "kind": "object", "points": [[2, 2], [3.9, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D07", "number": 7, "name": "Stun on a small angle", "tag": "cueBall", "testLayout": false, "rated": true,
+      "shots": 10, "scoring": "zone",
+      "goal": "Send the cue ball along the tangent line.",
+      "setup": ["Object ball on the foot spot.", "Cue ball about 1.5 diamonds up table, slightly off line, for a small cut into the far foot corner.", "Zone: a 1-diamond circle on the tangent line, about 1.5 diamonds from the object ball."],
+      "scoringNote": "In zone: pot and the cue ball stops in the circle. Close: within half a diamond of it. Missed the pot? Tap Out.",
+      "tip": { "x": 0, "y": -0.15, "label": "Stun", "notes": ["Just below center, so the cue ball arrives with no roll.", "It leaves at roughly 90° to the object ball's path."] },
+      "diagram": {
+        "cueBall": [1.3, 3.6], "objectBall": [2, 2], "pocket": [4, 0],
+        "zone": { "shape": "circle", "at": [1.0, 1.0], "r": 0.45 },
+        "paths": [
+          { "kind": "cue", "points": [[1.3, 3.6], [1.87, 2.13], [1.05, 1.05]] },
+          { "kind": "object", "points": [[2, 2], [3.9, 0.1]] }
+        ]
+      }
+    },
+    {
+      "id": "D08", "number": 8, "name": "One-rail bank", "tag": "bank", "testLayout": false, "rated": false,
+      "shots": 10, "scoring": "pot",
+      "goal": "Learn the mirror-image bank into a side pocket.",
+      "setup": ["Object ball about 1.5 diamonds from the left side rail, 1 diamond above the side pocket.", "Cue ball near the left rail, nearly straight behind it.", "Bank the object ball off the far long rail into the left side pocket."],
+      "scoringNote": "Make: the object ball drops. Anything else is a Miss.",
+      "tip": { "x": 0, "y": 0, "label": "Center", "notes": ["Center ball, medium speed.", "Aim at the mirror image of the pocket across the far rail."] },
+      "diagram": {
+        "cueBall": [0.5, 2.75], "objectBall": [1.6, 3], "pocket": [0, 4],
+        "paths": [
+          { "kind": "cue", "points": [[0.5, 2.75], [1.42, 2.97]] },
+          { "kind": "object", "points": [[1.6, 3], [3.92, 3.37], [0.08, 3.98]] }
+        ]
+      }
+    }
+  ]
+}

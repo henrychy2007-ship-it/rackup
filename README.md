@@ -61,3 +61,10 @@ Settings > Export practice file writes `rackup-backup-YYYY-MM-DD.json` and opens
 ```
 
 Restore validates everything (types, enums, skill/result vocab, references, duplicates, newer schema), shows a replace confirmation, then swaps all tables in one exclusive transaction. Any error rolls back. `tableDays` is informational and recomputed from sessions. Files from a newer schemaVersion are refused with an "update the app" message.
+
+## Phase 3: library, hall sessions, flame, re-test
+
+- **Drills**: `src/content/drills.v1.json` (8 drills, diamond-grid diagrams, tip contact), validated at load by `core/drills.ts`. Rendered with `react-native-svg`; paths draw on once via `strokeDashoffset`.
+- **Hall Session** (`core/sessionPlan.ts`): slot 1 = stalest drill for the weakest skill, slot 2 = second-weakest, slot 3 = stalest drill overall (Bank included). Tied skills rotate by least recently practiced. The planner takes no date, so the plan only changes when a session finishes. An open session keeps its plan (stored in `meta.active_hall`).
+- **Table days** (`core/weekly.ts`): distinct local dates with a finished session (`table_days` view). Flame lights at 2 this ISO week and ignites once per week. "Weeks in a row" counts back from this week, or last week if this one is still empty, so it never reads as a reset.
+- **Re-test** (`core/retest.ts`): locked until 2 hall sessions finish after the latest rating; an unfinished test can always be resumed.

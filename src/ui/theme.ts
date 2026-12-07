@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import type { TierId } from '@/core/types';
 
 export const colors = {
@@ -36,3 +38,27 @@ export const tierMetal: Record<TierId, readonly [string, string, string]> = {
 };
 
 export const tabular = { fontVariant: ['tabular-nums'] as ['tabular-nums'] };
+
+/** Billiard-lounge coaching-card surfaces (drill and session views). */
+export const lounge = {
+  emerald: '#103724',
+  emeraldRaised: '#164A32',
+  cloth: '#1B5E3F',
+  rail: '#0A0B0C',
+  railEdge: '#1A1C1F',
+  sight: '#D9D3C3',
+  zone: 'rgba(250, 204, 21, 0.22)',
+  zoneEdge: '#FACC15',
+  objectBall: '#F5C518',
+  cuePath: '#F3F4F6',
+  objectPath: '#FACC15',
+  flame: '#FB923C',
+  flameCore: '#FDE68A',
+} as const;
+
+/** System condensed faces: no font download, still reads as a bold sports title. */
+export const condensed = Platform.select({
+  ios: { fontFamily: 'AvenirNextCondensed-Heavy' },
+  android: { fontFamily: 'sans-serif-condensed', fontWeight: '900' as const },
+  default: { fontWeight: '900' as const },
+});

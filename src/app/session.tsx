@@ -5,11 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DRILLS, drillById } from '@/content/drills';
+import { drillById, drillsForRank } from '@/content/drills';
 import { DRILL_RESULTS, drillScore } from '@/core/drills';
 import { canUse } from '@/core/entitlements';
 import { PROGRAMS, programStatus } from '@/core/programs';
 import { levelFor, sessionXp, stars } from '@/core/progression';
+import { outcome, recordResult, type Challenge } from '@/core/challenge';
+import { rewardLabel, rewardsBetween } from '@/core/rewards';
+import { tierLabel } from '@/core/tiers';
 import { retestStatus } from '@/core/retest';
 import { buildHallPlan, type PlanSlot } from '@/core/sessionPlan';
 import type { AttemptResult } from '@/core/types';
@@ -30,6 +33,7 @@ import { CoachDeck } from '@/features/coach/CoachDeck';
 import { TableDiagram } from '@/features/drills/TableDiagram';
 import { DRILL_DEFS } from '@/features/home/useHomeData';
 import { Felt } from '@/features/illustrations/Felt';
+import { challengeKey, getFriends, getIncoming, getPlayer, saveFriends, saveIncoming, shareChallenge, type Player } from '@/features/friends/store';
 import { Logger } from '@/features/logger/Logger';
 import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { reasonLabel } from '@/features/session/reasons';
@@ -47,9 +51,13 @@ interface Summary {
   levelBefore: number;
   level: ReturnType<typeof levelFor>;
   programLine: string | null;
+  /** Set when this session answered a friend's challenge. */
+  duel: { from: string; theirs: number; mine: number; reply: Challenge } | null;
+  me: Player;
 }
 
 const SHOTS = 10;
+const RUN_LABELS = { in: 'Potted + shape', close: 'Potted, no shape', out: 'Missed' } as const;
 const countFor = (all: readonly DrillAttempt[], id: string) => all.filter((a) => a.drillId === id).length;
 const currentIndex = (hall: ActiveHall | null, all: readonly DrillAttempt[]) =>
   hall ? hall.plan.findIndex((s) => countFor(all, s.drillId) < SHOTS) : -1;
@@ -60,7 +68,7 @@ const currentIndex = (hall: ActiveHall | null, all: readonly DrillAttempt[]) =>
  */
 export default function SessionScreen() {
   const db = useSQLiteContext();
-  const params = useLocalSearchParams<{ drill?: string; program?: string }>();
+  const params = useLocalSearchParams<{ drill?: string; program?: string; challenge?: string }>();
   const hallRef = useRef<ActiveHall | null>(null);
   const [hall, setHall] = useState<ActiveHall | null>(null);
   const attemptsRef = useRef<DrillAttempt[]>([]);
@@ -104,7 +112,7 @@ export default function SessionScreen() {
         hall = await resumeOrStartHall(db, plan, { programId: def.id, replace: true });
       } else {
         if (!rating) return router.replace('/');
-        hall = await resumeOrStartHall(db, buildHallPlan(rating.skills, DRILLS, await getLastPracticed(db)));
+        hall = await resumeOrStartHall(db, buildHallPlan(rating.skills, drillsForRank(rating.tier), await getLastPracticed(db)));
       }
       if (!alive) return;
       hallRef.current = hall;
@@ -142,7 +150,27 @@ export default function SessionScreen() {
           programLine = st.complete ? `${def.title} complete. Time for a re-test.` : `${def.title}: ${st.done} of ${st.total} sessions done`;
         }
       }
+      const me = await getPlayer(db);
+      let duel: Summary['duel'] = null;
+      if (params.challenge && h.plan.length === 1) {
+        const list = await getIncoming(db);
+        const c = list.find((x) => !x.reply && challengeKey(x) === params.challenge);
+        const def = drillById(h.plan[0]!.drillId);
+        const mine = def ? drillScore(attemptsRef.current.filter((a) => a.drillId === def.id).map((a) => a.result), def.scoring) : null;
+        if (c && mine !== null && c.myScore === undefined) {
+          await saveIncoming(db, list.map((x) => (x === c ? { ...x, myScore: mine } : x)));
+          await saveFriends(db, recordResult(await getFriends(db), c.code, c.from, mine, c.score, Date.now()));
+          duel = {
+            from: c.from,
+            theirs: c.score,
+            mine,
+            reply: { drillId: c.drillId, score: mine, from: me.name || 'Your friend', code: me.code, at: c.at, vs: c.score },
+          };
+        }
+      }
       setSummary({
+        duel,
+        me,
         rating,
         sinceTest: await countHallSessionsSince(db, rating.createdAt),
         xpGained,
@@ -192,13 +220,24 @@ export default function SessionScreen() {
         kicker={multi ? `DRILL ${index + 1} OF ${hall.plan.length}` : 'SINGLE DRILL'}
         title={drill.name}
         options={DRILL_RESULTS[drill.scoring]}
+        labels={drill.scoring === 'run' ? RUN_LABELS : undefined}
         logged={attempts.filter((a) => a.drillId === drill.id).map((a) => a.result)}
         canUndo={attempts.length > 0}
         onResult={(r) => onResult(drill.id, r)}
         onUndo={onUndo}
         visual={
           <Felt style={styles.logVisual}>
-            <TableDiagram diagram={drill.diagram} width={260} animate={false} landscape />
+            <TableDiagram diagram={drill.diagram} width={300} animate={false} landscape />
+            <Text style={styles.logCaption}>
+              {drill.diagram.rack
+                ? (() => {
+                    const rack = drill.diagram.rack;
+                    const n = attempts.filter((a) => a.drillId === drill.id).length;
+                    return `NOW: BALL ${rack.steps[n % rack.steps.length]!.ball} · RACK ${Math.floor(n / rack.steps.length) + 1} OF ${10 / rack.steps.length}`;
+                  })()
+                : drill.coach.coverLabel}
+            </Text>
+            <Text style={styles.logHook}>{drill.coach.hook}</Text>
           </Felt>
         }
       />
@@ -221,7 +260,30 @@ export default function SessionScreen() {
             <Text style={[styles.levelText, tabular]}>
               Level {summary.level.level} · {summary.level.into}/{summary.level.needed} XP
             </Text>
+            {rewardsBetween(summary.levelBefore, summary.level.level).map((r) => (
+              <Pressable key={`${r.kind}${r.level}`} onPress={() => router.push('/locker')} style={styles.unlock} accessibilityRole="button">
+                <Text style={styles.unlockKicker}>UNLOCKED</Text>
+                <Text style={styles.unlockText}>{rewardLabel(r, tierLabel)}</Text>
+              </Pressable>
+            ))}
           </Felt>
+
+          {summary.duel && (
+            <View style={[styles.card, styles.duel]}>
+              <Text style={styles.duelKicker}>CHALLENGE FROM {summary.duel.from.toUpperCase()}</Text>
+              <Text style={[styles.duelTitle, condensed]}>
+                {outcome(summary.duel.mine, summary.duel.theirs) === 'win'
+                  ? 'YOU BEAT IT.'
+                  : outcome(summary.duel.mine, summary.duel.theirs) === 'draw'
+                    ? 'DEAD EVEN.'
+                    : 'NOT THIS TIME.'}
+              </Text>
+              <Text style={[styles.duelLine, tabular]}>
+                You {summary.duel.mine} · {summary.duel.from} {summary.duel.theirs}
+              </Text>
+              <BigButton label={`Send your result to ${summary.duel.from}`} onPress={() => void shareChallenge(summary.duel!.reply, drillById(summary.duel!.reply.drillId)!.name)} />
+            </View>
+          )}
 
           <View style={styles.card}>
             {hall.plan.map((s) => {
@@ -236,6 +298,18 @@ export default function SessionScreen() {
                     <Text style={styles.stars}>{'★'.repeat(st)}<Text style={styles.starsOff}>{'★'.repeat(3 - st)}</Text></Text>
                   </View>
                   <Text style={[styles.resultScore, tabular]}>{score ?? '–'}</Text>
+                  {score !== null && (
+                    <Pressable
+                      onPress={() =>
+                        void shareChallenge({ drillId: d.id, score, from: summary.me.name || 'A RackUp player', code: summary.me.code, at: Date.now() }, d.name)
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={`Challenge a friend on ${d.name}`}
+                      style={styles.challengeBtn}
+                    >
+                      <Text style={styles.challengeText}>Challenge</Text>
+                    </Pressable>
+                  )}
                 </View>
               );
             })}
@@ -324,10 +398,21 @@ const styles = StyleSheet.create({
   drillOf: { color: colors.text, fontSize: 20, letterSpacing: 1 },
   footer: { gap: space.md, paddingBottom: space.md },
   undo: { alignSelf: 'center' },
-  logVisual: { borderRadius: radius.md, padding: space.sm, alignItems: 'center' },
+  logVisual: { borderRadius: radius.md, padding: space.md, alignItems: 'center', gap: space.xs },
+  logCaption: { color: colors.text, fontSize: 15, fontWeight: '900', letterSpacing: 1, marginTop: space.xs },
+  logHook: { color: colors.text, opacity: 0.8, fontSize: 14, fontStyle: 'italic' },
   hero: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   heroTitle: { color: colors.text, fontSize: 44, letterSpacing: 0.5 },
   xp: { color: lounge.zoneEdge, fontSize: 28, fontWeight: '900' },
+  duel: { borderColor: lounge.zoneEdge, gap: space.sm },
+  duelKicker: { color: lounge.zoneEdge, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
+  duelTitle: { color: colors.text, fontSize: 32, letterSpacing: 1 },
+  duelLine: { color: colors.text, fontSize: type.label, fontWeight: '700' },
+  challengeBtn: { borderWidth: 1, borderColor: lounge.zoneEdge, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, marginLeft: space.sm },
+  challengeText: { color: lounge.zoneEdge, fontSize: 12, fontWeight: '900' },
+  unlock: { backgroundColor: lounge.caption, borderRadius: radius.md, borderWidth: 1, borderColor: lounge.zoneEdge, padding: space.sm, marginTop: space.xs },
+  unlockKicker: { color: lounge.zoneEdge, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+  unlockText: { color: colors.text, fontSize: type.body, fontWeight: '800' },
   levelTrack: { height: 10, borderRadius: 5, backgroundColor: '#0B2E1E', overflow: 'hidden' },
   levelFill: { height: '100%', backgroundColor: lounge.zoneEdge, borderRadius: 5 },
   levelText: { color: colors.text, fontSize: type.body, opacity: 0.85 },

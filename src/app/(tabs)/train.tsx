@@ -1,18 +1,16 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DRILLS, drillById, TAG_LABELS, TAG_ORDER } from '@/content/drills';
-import { canOpenDrill } from '@/core/entitlements';
 import { PROGRAMS, programStatus, recommendedProgram, type Program } from '@/core/programs';
 import type { DrillTag } from '@/core/sessionPlan';
-import { tierLabel } from '@/core/tiers';
+import { TIERS, tierLabel } from '@/core/tiers';
 import { TableDiagram } from '@/features/drills/TableDiagram';
+import { openDrill, useDrillLock } from '@/features/drills/useDrillAccess';
 import { useHomeData, type HomeData } from '@/features/home/useHomeData';
 import { Felt } from '@/features/illustrations/Felt';
 import { useProgramActions } from '@/features/programs/useProgramActions';
-import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { BigButton } from '@/ui/components/BigButton';
 import { Pill } from '@/ui/components/Pill';
 import { TierMark } from '@/ui/components/TierMark';
@@ -22,8 +20,8 @@ import { colors, condensed, lounge, radius, space, tabular, type } from '@/ui/th
 export default function Train() {
   const home = useHomeData();
   const [tag, setTag] = useState<DrillTag | null>(null);
-  const { state } = useEntitlement();
   const { width } = useWindowDimensions();
+  const lockFor = useDrillLock(home.status === 'ready' ? home.data.level.level : 1, home.status === 'ready' ? home.data.bestTier : null);
   if (home.status === 'loading') return <SafeAreaView style={styles.screen} />;
   const data = home.data;
   const shown = tag ? DRILLS.filter((d) => d.tag === tag) : DRILLS;
@@ -48,51 +46,65 @@ export default function Train() {
             <Filter key={t} label={TAG_LABELS[t]} active={tag === t} onPress={() => setTag(t)} />
           ))}
         </ScrollView>
-        <View style={styles.grid}>
-          {shown.map((d) => {
-            const open = canOpenDrill(d, state);
-            const best = data.bests[d.id];
-            return (
-              <Pressable
-                key={d.id}
-                onPress={() =>
-                  open
-                    ? router.push({ pathname: '/drill/[id]', params: { id: d.id } })
-                    : router.push({ pathname: '/paywall', params: { source: 'library_drill' } })
-                }
-                accessibilityRole="button"
-                accessibilityLabel={`${d.name}${open ? '' : ', Pro'}`}
-                style={({ pressed }) => [styles.drill, { width: cardW }, pressed && { opacity: 0.85 }]}
-              >
-                <Felt dark style={styles.drillArt}>
-                  {/* Wrapped: a bare <svg> would paint under Felt's absolutely positioned background on web. */}
-                  <View>
-                    <TableDiagram diagram={d.diagram} width={cardW - space.md * 2} animate={false} landscape />
+        {TIERS.map((t) => {
+          const list = shown.filter((d) => d.tier === t.id);
+          if (list.length === 0) return null;
+          const packLock = lockFor({ ...list[0]!, testLayout: false });
+          return (
+            <View key={t.id} style={{ gap: space.sm }}>
+              <View style={styles.tierHead}>
+                <TierMark tier={t.id} size={30} />
+                <Text style={[styles.tierTitle, condensed]}>{t.label.toUpperCase()}</Text>
+                {packLock.kind === 'pack' ? (
+                  <View style={styles.packLock}>
+                    <Lock size={12} color={colors.muted} />
+                    <Text style={styles.packLockText}>{packLock.label}</Text>
                   </View>
-                  {!open && (
-                    <View style={styles.lockBadge}>
-                      <Lock size={12} color="#0E1013" />
-                      <Text style={styles.lockText}>PRO</Text>
-                    </View>
-                  )}
-                </Felt>
-                <View style={styles.drillInfo}>
-                  <Text style={styles.drillTag}>
-                    {TAG_LABELS[d.tag].toUpperCase()} · {String(d.number).padStart(2, '0')}
-                  </Text>
-                  <Text style={[styles.drillName, condensed]} numberOfLines={2}>
-                    {d.name.toUpperCase()}
-                  </Text>
-                  <View style={styles.rowBetween}>
-                    <Stars count={best?.stars ?? 0} size={14} />
-                    <Text style={[styles.best, tabular]}>{best ? `Best ${best.best}` : d.rated ? 'New' : 'Bonus'}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Text style={styles.muted}>Stars: 50+ is one, 70+ two, 90+ three. Every star is worth 25 XP.</Text>
+                ) : (
+                  <Text style={styles.best}>{list.length} drills</Text>
+                )}
+              </View>
+              <View style={styles.grid}>
+                {list.map((d) => {
+                  const lock = lockFor(d);
+                  const best = data.bests[d.id];
+                  return (
+                    <Pressable
+                      key={d.id}
+                      onPress={() => openDrill(d, lock)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${d.name}${lock.kind === 'open' ? '' : ', locked'}`}
+                      style={({ pressed }) => [styles.drill, { width: cardW }, pressed && { opacity: 0.85 }]}
+                    >
+                      <Felt dark style={styles.drillArt}>
+                        <TableDiagram diagram={d.diagram} width={cardW - space.md * 2} animate={false} landscape />
+                        {lock.kind !== 'open' && (
+                          <View style={styles.lockBadge}>
+                            <Lock size={12} color="#0E1013" />
+                            <Text style={styles.lockText}>{lock.kind === 'pro' ? 'PRO' : 'LOCKED'}</Text>
+                          </View>
+                        )}
+                      </Felt>
+                      <View style={styles.drillInfo}>
+                        <Text style={styles.drillTag}>
+                          {d.scoring === 'run' ? 'RUN-OUT' : TAG_LABELS[d.tag].toUpperCase()} · {String(d.number).padStart(2, '0')}
+                        </Text>
+                        <Text style={[styles.drillName, condensed]} numberOfLines={2}>
+                          {d.name.toUpperCase()}
+                        </Text>
+                        <View style={styles.rowBetween}>
+                          <Stars count={best?.stars ?? 0} size={14} />
+                          <Text style={[styles.best, tabular]}>{best ? `Best ${best.best}` : d.rated ? 'New' : 'Bonus'}</Text>
+                        </View>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        })}
+        <Text style={styles.muted}>Stars: 50+ is one, 70+ two, 90+ three. Every star is worth 25 XP. Higher packs unlock as you level up or rank up.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -199,6 +211,10 @@ const styles = StyleSheet.create({
   filterActive: { backgroundColor: colors.text, borderColor: colors.text },
   filterText: { color: colors.muted, fontSize: 15, fontWeight: '700' },
   filterTextActive: { color: '#0E1013' },
+  tierHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
+  tierTitle: { color: colors.text, fontSize: 22, letterSpacing: 1, flex: 1 },
+  packLock: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  packLockText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   drill: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   drillArt: { padding: space.md, alignItems: 'center' },

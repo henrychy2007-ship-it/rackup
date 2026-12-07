@@ -9,7 +9,7 @@ import { TIERS } from '@/core/tiers';
 import { setMeta } from '@/db/meta';
 import { TableDiagram } from '@/features/drills/TableDiagram';
 import { Felt } from '@/features/illustrations/Felt';
-import { SideOnCue } from '@/features/illustrations/SideOnCue';
+import { RackHero } from '@/features/illustrations/RackHero';
 import { BigButton } from '@/ui/components/BigButton';
 import { Disclaimer } from '@/ui/components/Disclaimer';
 import { Pill } from '@/ui/components/Pill';
@@ -27,10 +27,10 @@ const showcase = DRILLS.find((d) => d.id === 'D06') ?? DRILLS[0]!;
 
 const STEPS: Step[] = [
   {
-    kicker: 'STEP 01',
-    title: 'TRAIN LIKE IT COUNTS',
-    body: 'Real table, real balls. Tap each shot with one thumb. No camera, no tripod.',
-    art: (w) => <SideOnCue spin="backspin" phase="contact" tipY={-0.5} width={w} label="DRAW" />,
+    kicker: 'WELCOME',
+    title: 'RACK UP. LEVEL UP.',
+    body: 'Pool training for real tables. Tap each shot with one thumb, no camera, and climb from Bronze to Master.',
+    art: (w) => <RackHero width={Math.min(w, 320)} />,
   },
   {
     kicker: 'STEP 02',
@@ -50,7 +50,7 @@ const STEPS: Step[] = [
   {
     kicker: 'STEP 03',
     title: 'FIX YOUR WEAK SPOT',
-    body: 'Every drill comes with a step-by-step coaching card. Programs, stars, XP and weekly quests keep you coming back.',
+    body: '36 drills from Bronze to Master, each with a shot-by-shot video. Programs, stars and levels unlock new packs, cloths and titles.',
     art: (w) => <TableDiagram diagram={showcase.diagram} width={w} landscape />,
   },
 ];

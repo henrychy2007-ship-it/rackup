@@ -2,6 +2,7 @@ import raw from '../../content/drills.v1.json';
 import { validateLibrary } from '../drills';
 import { achievements, drillBests, levelFor, sessionXp, skillForm, stars, totals, weeklyQuests, type SessionLog } from '../progression';
 import { PROGRAMS, programStatus, recommendedProgram } from '../programs';
+import { CLOTHS, nextReward, packUnlocked, rewardsBetween, TITLES } from '../rewards';
 
 const lib = validateLibrary(raw);
 const defs = new Map(lib.drills.map((d) => [d.id, d]));
@@ -82,6 +83,27 @@ describe('programs', () => {
   it('recommends by tier', () => {
     expect(recommendedProgram(null).id).toBe('bronze-silver');
     expect(recommendedProgram('silver').id).toBe('silver-gold');
-    expect(recommendedProgram('diamond').id).toBe('silver-gold');
+    expect(recommendedProgram('diamond').id).toBe('diamond-master');
+    expect(recommendedProgram('master').id).toBe('diamond-master');
+  });
+});
+
+
+describe('rewards', () => {
+  it('opens harder packs by level or by rank', () => {
+    expect(packUnlocked('silver', 1, null)).toBe(true);
+    expect(packUnlocked('gold', 2, null)).toBe(false);
+    expect(packUnlocked('gold', 3, null)).toBe(true);
+    expect(packUnlocked('gold', 1, 'silver')).toBe(true);
+    expect(packUnlocked('master', 14, 'platinum')).toBe(false);
+    expect(packUnlocked('master', 14, 'diamond')).toBe(true);
+  });
+
+  it('always has a next reward to chase until the top', () => {
+    expect(nextReward(1)?.level).toBe(3);
+    expect(rewardsBetween(2, 3).map((r) => r.kind).sort()).toEqual(['cloth', 'pack']);
+    expect(nextReward(25)).toBeNull();
+    expect(CLOTHS[0]!.level).toBe(1);
+    expect(TITLES[0]!.level).toBe(1);
   });
 });

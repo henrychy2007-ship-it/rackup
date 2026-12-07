@@ -7,6 +7,7 @@ import { tierLabel } from '@/core/tiers';
 import { useHomeData } from '@/features/home/useHomeData';
 import { Felt } from '@/features/illustrations/Felt';
 import { useEntitlement } from '@/features/purchases/EntitlementProvider';
+import { useLocker } from '@/features/rewards/Locker';
 import { BigButton } from '@/ui/components/BigButton';
 import { Disclaimer } from '@/ui/components/Disclaimer';
 import { Pill } from '@/ui/components/Pill';
@@ -24,6 +25,7 @@ const PRO_COPY: Record<EntitlementState, string> = {
 export default function Profile() {
   const home = useHomeData();
   const ent = useEntitlement();
+  const locker = useLocker();
   if (home.status === 'loading') return <SafeAreaView style={styles.screen} />;
   const { level, totals, rating, bestTier } = home.data;
   const pro = hasPro(ent.state);
@@ -66,6 +68,28 @@ export default function Profile() {
           </Card>
         )}
 
+        <Card style={styles.cardRow} onPress={() => router.push('/locker')}>
+          <LevelBadge level={level.level} size={44} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>Locker</Text>
+            <Text style={styles.muted}>
+              {locker.title.name} · {locker.cloth.name} cloth
+            </Text>
+          </View>
+          <Text style={styles.chev}>Open ›</Text>
+        </Card>
+
+        <Card style={styles.cardRow} onPress={() => router.push('/friends')}>
+          <View style={styles.friendIcon}>
+            <Text style={styles.friendIconText}>VS</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>Friends and challenges</Text>
+            <Text style={styles.muted}>Send a score to beat. Keep a head-to-head record.</Text>
+          </View>
+          <Text style={styles.chev}>Open ›</Text>
+        </Card>
+
         <SectionTitle title="RackUp Pro" />
         <Card style={{ gap: space.sm, borderColor: pro ? lounge.zoneEdge : colors.border }}>
           <Pill label={pro ? (ent.state === 'trial-active' ? 'Trial' : 'Pro') : ent.state === 'trial-expired' ? 'Trial ended' : 'Free'} tone={pro ? 'zone' : 'muted'} />
@@ -107,6 +131,8 @@ const styles = StyleSheet.create({
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   rowTitle: { color: colors.text, fontSize: type.body, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 14 },
+  friendIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: lounge.accent, alignItems: 'center', justifyContent: 'center' },
+  friendIconText: { color: colors.text, fontSize: 15, fontWeight: '900' },
   chev: { color: colors.felt, fontSize: type.body, fontWeight: '800' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.md },
 });

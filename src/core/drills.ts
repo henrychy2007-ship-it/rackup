@@ -1,5 +1,5 @@
 import type { DrillTag } from './sessionPlan';
-import type { AttemptResult } from './types';
+import type { AttemptResult, TierId } from './types';
 
 // Drill library schema + load-time validator. Coordinates are in diamonds on a 4 x 8 grid:
 // x 0..4 across the table, y 0..8 from the foot rail (y = 0) to the head rail (y = 8).
@@ -15,12 +15,54 @@ export interface DrillPath {
   points: Point[];
 }
 
+/** A numbered ball in a multi-ball layout. */
+export interface RackBall {
+  n: number;
+  at: Point;
+}
+
+/** One shot of a run-out: pot ball `ball` into `pocket`; the cue ball travels along `cue`. */
+export interface RackStep {
+  ball: number;
+  pocket: Point;
+  /** From where the cue ball sits, through contact, to where it should stop for the next shot. */
+  cue: Point[];
+  spin?: Spin;
+}
+
+export interface Rack {
+  balls: RackBall[];
+  steps: RackStep[];
+}
+
 export interface Diagram {
   cueBall: Point;
   objectBall: Point;
   pocket?: Point;
   zone?: Zone;
   paths: DrillPath[];
+  /** Multi-ball drills only. `objectBall` and `paths` then mirror the first shot. */
+  rack?: Rack;
+}
+
+/** One animatable shot: used by the shot-by-shot player for single and multi-ball drills. */
+export interface ShotStep {
+  /** Ball number (0 for an unnumbered object ball). */
+  ball: number;
+  spin?: Spin;
+  cue: Point[];
+  object: Point[];
+  zone?: Zone;
+}
+
+export function shotSteps(g: Diagram): ShotStep[] {
+  if (g.rack) {
+    const at = new Map(g.rack.balls.map((b) => [b.n, b.at]));
+    return g.rack.steps.map((s) => ({ ball: s.ball, spin: s.spin, cue: s.cue, object: [at.get(s.ball)!, s.pocket] }));
+  }
+  const cue = g.paths.find((p) => p.kind === 'cue')?.points ?? [g.cueBall];
+  const object = g.paths.find((p) => p.kind === 'object')?.points ?? [g.objectBall];
+  return [{ ball: 0, cue, object, zone: g.zone }];
 }
 
 export type TipLabel = 'Center' | 'Stop' | 'Draw' | 'Follow' | 'Stun' | 'Left' | 'Right';
@@ -34,7 +76,8 @@ export interface TipContact {
   notes: string[];
 }
 
-export type DrillScoring = 'pot' | 'zone';
+/** run: multi-ball run-out, each ball logged as potted with shape / potted without / missed. */
+export type DrillScoring = 'pot' | 'zone' | 'run';
 
 export type Spin = 'none' | 'stop' | 'backspin' | 'topspin' | 'stun';
 
@@ -57,6 +100,8 @@ export interface Drill {
   number: number;
   name: string;
   tag: DrillTag;
+  /** Difficulty band. Packs above your rank unlock as you level up or rank up. */
+  tier: TierId;
   /** Same layout as a rating-test skill. */
   testLayout: boolean;
   /** False only for Bank: shown with "Not part of your rating". */
@@ -79,7 +124,10 @@ export interface DrillLibrary {
 export const DRILL_RESULTS: Record<DrillScoring, readonly AttemptResult[]> = {
   pot: ['make', 'miss'],
   zone: ['in', 'close', 'out'],
+  run: ['in', 'close', 'out'],
 };
+
+const TIER_IDS: readonly TierId[] = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master'];
 
 const TAGS: readonly DrillTag[] = ['potting', 'speed', 'cueBall', 'bank'];
 
@@ -104,7 +152,10 @@ export function validateLibrary(json: unknown): DrillLibrary {
     if (d.rated !== (d.tag !== 'bank')) err(`${w}: only Bank is unrated`);
     if (d.shots !== 10) err(`${w}: shots must be 10`);
     if (!(d.scoring in DRILL_RESULTS)) err(`${w}: bad scoring`);
-    if ((d.tag === 'potting' || d.tag === 'bank') !== (d.scoring === 'pot')) err(`${w}: potting/bank score pot, speed/cue ball score zone`);
+    if (!TIER_IDS.includes(d.tier)) err(`${w}: bad tier`);
+    if ((d.tag === 'potting' || d.tag === 'bank') !== (d.scoring === 'pot')) err(`${w}: potting/bank score pot, speed/cue ball score zone or run`);
+    if ((d.scoring === 'run') !== Boolean(d.diagram?.rack)) err(`${w}: run scoring needs a rack, and only run drills have one`);
+    if (d.scoring === 'run' && d.tag !== 'cueBall') err(`${w}: run-outs train cue ball control`);
     if (d.tip && (Math.abs(d.tip.x) > 1 || Math.abs(d.tip.y) > 1 || d.tip.notes.length === 0)) err(`${w}: bad tip`);
     const g = d.diagram;
     if (!g || !inTable(g.cueBall) || !inTable(g.objectBall)) err(`${w}: balls must be on the table`);
@@ -114,6 +165,18 @@ export function validateLibrary(json: unknown): DrillLibrary {
       if (p.points.length < 2 || !p.points.every(inTable)) err(`${w}: path points must be on the table`);
     });
     if (g.zone && !inTable(g.zone.at)) err(`${w}: zone off table`);
+    if (g.rack) {
+      const nums = new Set(g.rack.balls.map((b) => b.n));
+      if (g.rack.balls.length < 2 || nums.size !== g.rack.balls.length || !g.rack.balls.every((b) => inTable(b.at))) err(`${w}: bad rack balls`);
+      if (g.rack.steps.length !== g.rack.balls.length) err(`${w}: one step per ball`);
+      const order = new Set<number>();
+      g.rack.steps.forEach((st) => {
+        if (!nums.has(st.ball) || order.has(st.ball)) err(`${w}: steps must pot each ball once`);
+        order.add(st.ball);
+        if (!inTable(st.pocket) || st.cue.length < 2 || !st.cue.every(inTable)) err(`${w}: step off table`);
+      });
+      if (10 % g.rack.balls.length !== 0) err(`${w}: rack size must divide 10 shots`);
+    }
     const c = d.coach;
     const SPINS: readonly Spin[] = ['none', 'stop', 'backspin', 'topspin', 'stun'];
     if (!c || !SPINS.includes(c.spin)) err(`${w}: coach missing or bad spin`);
@@ -125,6 +188,7 @@ export function validateLibrary(json: unknown): DrillLibrary {
 }
 
 export function drillScore(results: readonly AttemptResult[], scoring: DrillScoring, shots = 10): number | null {
+  // A run-out logs each ball like a zone shot: potted with shape / potted without / missed.
   if (results.length < shots) return null;
   const pts = { make: 1, miss: 0, in: 1, close: 0.5, out: 0 } as const;
   for (const r of results) if (!DRILL_RESULTS[scoring].includes(r)) throw new Error(`"${r}" is not a ${scoring} result`);

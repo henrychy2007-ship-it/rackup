@@ -20,8 +20,8 @@ import { Card } from '@/ui/kit';
 import { colors, condensed, lounge, radius, space, type } from '@/ui/theme';
 
 const UNLOCKED = [
-  ['4-week programs', 'Bronze to Silver, Silver to Gold. 8 sessions each.'],
-  ['All 8 coaching decks', 'Strike zone, mechanics, follow-through and target for every drill.'],
+  ['5 four-week programs', 'Bronze to Master, one rank at a time. 8 sessions each.'],
+  ['All 36 drills', 'Coaching decks, shot-by-shot videos and run-outs up to a ten-ball rack.'],
   ['Hall sessions', '3 drills built from your weakest skills, every time you play.'],
   ['Re-tests and trends', 'Move your rank after 2 sessions. See your form per skill.'],
 ] as const;

@@ -8,7 +8,11 @@ export type MetaKey =
   | 'dev_entitlement'
   | 'program'
   | 'onboarding'
-  | 'pro_welcomed';
+  | 'pro_welcomed'
+  | 'locker'
+  | 'player'
+  | 'friends'
+  | 'challenges';
 
 export async function getMeta(db: SQLiteDatabase, key: MetaKey): Promise<string | null> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', key);

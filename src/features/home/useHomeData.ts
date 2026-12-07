@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { DRILLS, TAG_LABELS } from '@/content/drills';
+import { DRILLS, drillsForRank, TAG_LABELS } from '@/content/drills';
 import type { Drill } from '@/core/drills';
 import { PROGRAMS, programStatus, type Program } from '@/core/programs';
 import {
@@ -22,6 +22,7 @@ import { SKILLS, type Skill, type TierId } from '@/core/types';
 import { consecutiveWeeks, weekStatus, type WeekStatus } from '@/core/weekly';
 import { useFocusQuery } from '@/db/hooks';
 import { getMeta } from '@/db/meta';
+import { getIncoming, type Incoming } from '@/features/friends/store';
 import { loadSessionLogs } from '@/db/logs';
 import { countHallSessionsSince, getActiveHall, getLastPracticed, getProgram, hasTestInProgress } from '@/db/practice';
 import { listRatings, type StoredRating } from '@/db/ratingTests';
@@ -56,6 +57,8 @@ export interface HomeData {
   weakest: Skill | null;
   /** Finished (or skipped) the first-run intro. */
   onboarded: boolean;
+  /** Friend challenges not played yet. */
+  challenges: Incoming[];
 }
 
 export function todayLocal(now = Date.now()): string {
@@ -72,11 +75,12 @@ async function load(db: SQLiteDatabase): Promise<HomeData> {
     getProgram(db),
     getMeta(db, 'onboarding'),
   ]);
+  const incoming = await getIncoming(db);
   const rating = history[0] ?? null;
   const hallSessionsSinceTest = rating ? await countHallSessionsSince(db, rating.createdAt) : 0;
   const today = todayLocal();
   const tableDays = [...new Set(logs.map((l) => l.localDay))];
-  const weakest = rating ? skillsByWeakness(rating.skills, DRILLS, last)[0]! : null;
+  const weakest = rating ? skillsByWeakness(rating.skills, drillsForRank(rating.tier), last)[0]! : null;
   const bestTier = history.reduce<TierId | null>((m, r) => (m === null || tierRank(r.tier) > tierRank(m) ? r.tier : m), null);
   const t = totals(logs, DRILL_DEFS, today);
   const programDef = programMeta ? PROGRAMS.find((p) => p.id === programMeta.id) : undefined;
@@ -86,7 +90,7 @@ async function load(db: SQLiteDatabase): Promise<HomeData> {
     history,
     bestTier,
     retest: retestStatus({ hasRating: rating !== null, hallSessionsSinceTest, testInProgress }),
-    plan: active?.plan ?? (rating ? buildHallPlan(rating.skills, DRILLS, last) : null),
+    plan: active?.plan ?? (rating ? buildHallPlan(rating.skills, drillsForRank(rating.tier), last) : null),
     hallInProgress: active !== null,
     inProgressIsProgram: Boolean(active?.programId),
     program: programDef && programMeta ? { program: programDef, status: programStatus(programDef, programMeta.done) } : null,
@@ -101,6 +105,7 @@ async function load(db: SQLiteDatabase): Promise<HomeData> {
     tableDays,
     weakest,
     onboarded: onboarding !== null || history.length > 0,
+    challenges: incoming.filter((c) => !c.reply && c.myScore === undefined).reverse(),
   };
 }
 

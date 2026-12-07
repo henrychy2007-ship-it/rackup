@@ -1,5 +1,7 @@
 import { validateLibrary, type Drill } from '@/core/drills';
 import type { DrillTag } from '@/core/sessionPlan';
+import { tierRank } from '@/core/tiers';
+import type { TierId } from '@/core/types';
 
 import raw from './drills.v1.json';
 
@@ -23,3 +25,6 @@ export const NOT_RATED_COPY = 'Not part of your rating';
 
 /** 'POTTING — DRILL 02' */
 export const drillBadge = (d: Drill) => `${TAG_LABELS[d.tag].toUpperCase()} — DRILL ${String(d.number).padStart(2, '0')}`;
+
+/** Drills a player at `tier` gets in adaptive sessions: their band and one above. */
+export const drillsForRank = (tier: TierId): readonly Drill[] => DRILLS.filter((d) => tierRank(d.tier) <= tierRank(tier) + 1);

@@ -16,6 +16,8 @@ export type CardHandle = ComponentRef<typeof View>;
 interface Props {
   rating: Rating;
   ratedAt: number;
+  /** Title earned in the Locker, e.g. "Shot Maker". */
+  title?: string;
   shimmerKey?: number;
   /** Attach to capture the card with view-shot. */
   ref?: Ref<CardHandle>;
@@ -25,7 +27,7 @@ const formatDate = (ts: number) =>
   new Date(ts).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 /** Trading-card view of a rating. Fixed width so the exported PNG looks the same on every phone. */
-export function RatingCard({ rating, ratedAt, shimmerKey, ref }: Props) {
+export function RatingCard({ rating, ratedAt, shimmerKey, ref, title }: Props) {
   const [light, base, dark] = tierMetal[rating.tier];
   return (
     // collapsable={false} keeps the native view around on Android so view-shot can capture it.
@@ -34,7 +36,7 @@ export function RatingCard({ rating, ratedAt, shimmerKey, ref }: Props) {
         <LinearGradient colors={['#1D222A', '#12151A', '#0B0D10']} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.inner}>
           <View style={styles.header}>
             <Text style={styles.brand}>RACKUP</Text>
-            <Text style={styles.kicker}>RATING CARD</Text>
+            <Text style={styles.kicker}>{title ? title.toUpperCase() : 'RATING CARD'}</Text>
           </View>
 
           <View style={styles.crest}>

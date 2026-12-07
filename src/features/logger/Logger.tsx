@@ -24,6 +24,8 @@ interface Props {
   visual?: ReactNode;
   /** Small line above the title, e.g. "Drill 2 of 3". */
   kicker?: string;
+  /** Button text overrides (run-outs say "Potted + shape" instead of "In zone"). */
+  labels?: Partial<Record<AttemptResult, string>>;
 }
 
 const VARIANT = { make: 'primary', in: 'primary', close: 'neutral', miss: 'out', out: 'out' } as const;
@@ -32,7 +34,7 @@ const dotColor = (r: AttemptResult | undefined) =>
   r === undefined ? colors.border : r === 'make' || r === 'in' ? colors.felt : r === 'close' ? colors.warn : colors.outText;
 
 /** One-handed: status up top, giant targets in the bottom thumb zone, nothing else. */
-export function Logger({ skill, logged, canUndo, onResult, onUndo, title, options, visual, kicker }: Props) {
+export function Logger({ skill, logged, canUndo, onResult, onUndo, title, options, visual, kicker, labels }: Props) {
   // Current run of clean results (make / in zone), shown as a quiet streak counter.
   let streak = 0;
   for (let i = logged.length - 1; i >= 0 && (logged[i] === 'make' || logged[i] === 'in'); i--) streak++;
@@ -88,7 +90,7 @@ export function Logger({ skill, logged, canUndo, onResult, onUndo, title, option
       <View style={styles.thumbZone}>
         <View style={styles.buttons}>
           {(options ?? (skill ? RESULT_OPTIONS[skill] : [])).map((r) => (
-            <BigButton key={r} label={RESULT_LABELS[r]} variant={VARIANT[r]} fill onPress={() => tap(r)} />
+            <BigButton key={r} label={labels?.[r] ?? RESULT_LABELS[r]} variant={VARIANT[r]} fill onPress={() => tap(r)} />
           ))}
         </View>
       </View>

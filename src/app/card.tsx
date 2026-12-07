@@ -9,6 +9,7 @@ import { useLatestRating } from '@/db/hooks';
 import { getMeta, setMeta } from '@/db/meta';
 import { track } from '@/features/analytics/track';
 import { RatingCard, type CardHandle } from '@/features/card/RatingCard';
+import { useLocker } from '@/features/rewards/Locker';
 import { shareRatingCard } from '@/features/card/shareCard';
 import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { useTierReveal } from '@/features/rating/useTierReveal';
@@ -17,6 +18,7 @@ import { colors, space, type } from '@/ui/theme';
 
 export default function CardScreen() {
   const latest = useLatestRating();
+  const locker = useLocker();
   const rating = latest.status === 'ready' ? latest.data : null;
   const shimmerKey = useTierReveal(rating?.tier ?? null);
   const cardRef = useRef<CardHandle>(null);
@@ -71,7 +73,7 @@ export default function CardScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
-        <RatingCard ref={cardRef} rating={rating} ratedAt={rating.createdAt} shimmerKey={shimmerKey} />
+        <RatingCard ref={cardRef} rating={rating} ratedAt={rating.createdAt} shimmerKey={shimmerKey} title={locker.title.name} />
       </ScrollView>
       <View style={styles.footer}>
         {error && <Text style={styles.error}>{error}</Text>}

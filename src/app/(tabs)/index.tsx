@@ -6,6 +6,7 @@ import { drillById, DRILLS } from '@/content/drills';
 import { SKILL_BRIEFS, TEST_TIME_COPY } from '@/content/ratingTest';
 import { canUse } from '@/core/entitlements';
 import type { RetestStatus } from '@/core/retest';
+import { nextReward, rewardLabel } from '@/core/rewards';
 import { TIERS, tierLabel } from '@/core/tiers';
 import { SKILLS, type SkillScores } from '@/core/types';
 import { FLAME_DAYS } from '@/core/weekly';
@@ -14,6 +15,7 @@ import { TableDiagram } from '@/features/drills/TableDiagram';
 import { useFlameIgnite } from '@/features/home/useFlameIgnite';
 import { useHomeData, type HomeData } from '@/features/home/useHomeData';
 import { Felt } from '@/features/illustrations/Felt';
+import { challengeKey } from '@/features/friends/store';
 import { useProgramActions } from '@/features/programs/useProgramActions';
 import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { useTierReveal } from '@/features/rating/useTierReveal';
@@ -126,6 +128,25 @@ function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
           )}
         </Felt>
 
+        {data.challenges.slice(0, 2).map((c) => {
+          const d = drillById(c.drillId);
+          if (!d) return null;
+          return (
+            <Card key={challengeKey(c)} style={styles.challenge} onPress={() => router.push({ pathname: '/session', params: { drill: d.id, challenge: challengeKey(c) } })}>
+              <View style={styles.vsBadge}>
+                <Text style={styles.vsText}>VS</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.questTitle}>{c.from} challenged you</Text>
+                <Text style={[styles.mutedSmall, tabular]}>
+                  Beat {c.score} on {d.name}
+                </Text>
+              </View>
+              <Text style={styles.linkText}>Play ›</Text>
+            </Card>
+          );
+        })}
+
         <SkillCrests skills={rating.skills} data={data} />
         <NextUp data={data} />
         <Quests data={data} />
@@ -139,7 +160,9 @@ function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
 
 function LevelHeader({ data }: { data: HomeData }) {
   const ignite = useFlameIgnite(data.week);
+  const next = nextReward(data.level.level);
   return (
+    <View style={{ gap: 6 }}>
     <View style={styles.levelRow}>
       <LevelBadge level={data.level.level} size={44} />
       <View style={{ flex: 1, gap: 6 }}>
@@ -155,6 +178,15 @@ function LevelHeader({ data }: { data: HomeData }) {
         <Flame lit={data.week.lit} ignite={ignite} size={30} />
         <Text style={[styles.flameText, tabular]}>{data.weeksInARow}</Text>
       </View>
+    </View>
+      {next && (
+        <Pressable onPress={() => router.push('/locker')} accessibilityRole="button" style={styles.nextReward}>
+          <Text style={styles.nextRewardText} numberOfLines={1}>
+            🎁 Level {next.level} unlocks the {rewardLabel(next, tierLabel)}
+          </Text>
+          <Text style={styles.linkText}>Locker ›</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -319,6 +351,8 @@ const styles = StyleSheet.create({
   stepNum: { color: lounge.zoneEdge, fontSize: 32 },
   stepTitle: { color: colors.text, fontSize: 20, letterSpacing: 0.5 },
 
+  nextReward: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.sm + 4, paddingVertical: space.sm },
+  nextRewardText: { color: colors.text, fontSize: 14, fontWeight: '700', flex: 1 },
   levelRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   levelText: { color: colors.text, fontSize: 20, letterSpacing: 1 },
   xpText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
@@ -349,6 +383,9 @@ const styles = StyleSheet.create({
   thumbReason: { color: colors.text, opacity: 0.65, fontSize: 11, textAlign: 'center' },
   lockRow: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
 
+  challenge: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderColor: lounge.accent },
+  vsBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: lounge.accent, alignItems: 'center', justifyContent: 'center' },
+  vsText: { color: colors.text, fontSize: 14, fontWeight: '900' },
   questTitle: { color: colors.text, fontSize: type.body, fontWeight: '700' },
   questDone: { color: lounge.zoneEdge },
 });

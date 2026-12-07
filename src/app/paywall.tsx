@@ -20,8 +20,8 @@ const HEADLINES: Record<Source, string> = {
 };
 
 const BENEFITS = [
-  '4-week programs: Bronze → Silver, Silver → Gold',
-  'All 8 drills with step-by-step coaching decks',
+  '5 four-week programs, Bronze all the way to Master',
+  'All 36 drills, from Bronze to Master, incl. multi-ball run-outs',
   'Hall sessions built from your weakest skills',
   'Re-tests, skill trends, stars and XP for every drill',
 ];

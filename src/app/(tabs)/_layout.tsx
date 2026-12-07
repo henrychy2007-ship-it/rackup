@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors, lounge } from '@/ui/theme';
 
-type IconName = 'home' | 'train' | 'progress' | 'profile';
+type IconName = 'home' | 'train' | 'learn' | 'progress' | 'profile';
 
 function TabIcon({ name, color }: { name: IconName; color: string }) {
   const s = { stroke: color, strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -21,6 +21,12 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
           {/* cue and ball */}
           <Path d="M3 21 L15 9" {...s} strokeWidth={2.6} />
           <Circle cx={18} cy={6} r={3} {...s} />
+        </>
+      )}
+      {name === 'learn' && (
+        <>
+          <Rect x={3} y={5} width={18} height={14} rx={3} {...s} />
+          <Path d="M10 9 L15 12 L10 15 Z" fill={color} />
         </>
       )}
       {name === 'progress' && (
@@ -60,6 +66,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />
       <Tabs.Screen name="train" options={{ title: 'Train', tabBarIcon: icon('train') }} />
+      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('learn') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('progress') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
     </Tabs>

@@ -4,6 +4,8 @@ import type { AttemptResult, Skill } from '@/core/types';
 export const RATING_TEST_CONTENT_VERSION = 1;
 
 export const DISCLAIMER = 'RackUp rating. Self-logged. Not FargoRate or APA.';
+export const PRIVACY_COPY =
+  'Practice data stays on your phone. Purchases and anonymous product events are the only network calls.';
 export const TEST_TIME_COPY = 'Allow about 25 minutes, including picking up balls.';
 
 export interface SkillBrief {

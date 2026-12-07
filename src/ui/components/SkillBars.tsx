@@ -5,7 +5,7 @@ import { SKILLS, type SkillScores } from '@/core/types';
 
 import { colors, radius, space, tabular, type } from '../theme';
 
-export function SkillBars({ skills }: { skills: SkillScores }) {
+export function SkillBars({ skills, accent = colors.felt }: { skills: SkillScores; accent?: string }) {
   return (
     <View style={styles.wrap}>
       {SKILLS.map((s) => (
@@ -15,7 +15,7 @@ export function SkillBars({ skills }: { skills: SkillScores }) {
             <Text style={[styles.value, tabular]}>{skills[s]}</Text>
           </View>
           <View style={styles.track}>
-            <View style={[styles.fill, { width: `${skills[s]}%` }]} />
+            <View style={[styles.fill, { width: `${skills[s]}%`, backgroundColor: accent }]} />
           </View>
         </View>
       ))}
@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: type.body, fontWeight: '600' },
   value: { color: colors.muted, fontSize: type.body, fontWeight: '600' },
   track: { height: 10, borderRadius: radius.md, backgroundColor: colors.border, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.md, backgroundColor: colors.felt },
+  fill: { height: '100%', borderRadius: radius.md },
 });

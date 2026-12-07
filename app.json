@@ -25,7 +25,8 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-sharing"
     ],
     "scheme": "rackup",
     "backgroundColor": "#0E1013"

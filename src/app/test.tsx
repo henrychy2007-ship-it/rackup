@@ -59,7 +59,7 @@ export default function RatingTestScreen() {
       await writes.current;
       if (!rating || !sessionId.current) throw new Error('Test is incomplete');
       await completeTest(db, sessionId.current, rating);
-      router.replace('/');
+      router.replace('/card');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }

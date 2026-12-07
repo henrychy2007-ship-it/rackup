@@ -24,6 +24,8 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           {/* No swipe-back mid-test; the brief screen has an explicit Exit and progress is saved per tap. */}
           <Stack.Screen name="test" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="card" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="settings" />
         </Stack>
       </SQLiteProvider>
     </Suspense>

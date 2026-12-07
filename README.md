@@ -23,14 +23,15 @@ npm run check     # all three
 
 ```
 src/
-  app/              routes only: index (Home), test (rating test flow), _layout (DB + stack)
+  app/              routes only: index (Home), test (rating test), card (rating card modal), settings, _layout
   core/             pure TS, no React/RN/Expo imports (lint + test enforced)
     scoring.ts      attempts -> skill scores -> overall -> tier
     tiers.ts        thresholds, Master floor, tier-up detection
     time.ts         local day / ISO week from timestamp + tz offset
+    backup.ts       practice-file format + validator
   content/          user-facing copy and the rating-test briefs
   db/               migrations (PRAGMA user_version), repos, focus-refresh hooks
-  features/logger/  one-handed thumb logger
+  features/         logger (thumb logger), card (RatingCard + view-shot share), backup (export/pick file), rating (tier reveal)
   ui/               theme tokens + components
 ```
 
@@ -49,3 +50,14 @@ Tiers: Bronze < 40, Silver 40-54, Gold 55-69, Platinum 70-79, Diamond 80-89, Mas
 ## Data
 
 Raw attempts are the source of truth; `ratings` is a cache stamped with `scoring_version`, so a formula change can recompute history. `sessions` already carries `kind`, `game`, `player_id`, `content_version` and `scoring_version`; `table_days` is a view over finished sessions. Every tap is written immediately, so a test survives the app being killed and resumes from Home.
+
+## Practice file (backup)
+
+Settings > Export practice file writes `rackup-backup-YYYY-MM-DD.json` and opens the share sheet:
+
+```json
+{ "format": "rackup-backup", "schemaVersion": 1, "exportedAt": 1796616020000, "appVersion": "1.0.0",
+  "sessions": [], "attempts": [], "ratings": [], "tableDays": [] }
+```
+
+Restore validates everything (types, enums, skill/result vocab, references, duplicates, newer schema), shows a replace confirmation, then swaps all tables in one exclusive transaction. Any error rolls back. `tableDays` is informational and recomputed from sessions. Files from a newer schemaVersion are refused with an "update the app" message.

@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { exclusive } from './tx';
+
 import { ATTEMPTS_PER_SKILL, attemptsFor, SCORING_VERSION } from '@/core/scoring';
 import { isoWeek, localDay } from '@/core/time';
 import { SKILLS, type Attempt, type Rating, type Skill, type TierId } from '@/core/types';
@@ -70,7 +72,7 @@ async function startTest(db: Queryable, now: number): Promise<string> {
 /** Resume the unfinished test or start one, atomically, so a double mount can't create two. */
 export async function resumeOrStartTest(db: SQLiteDatabase, now = Date.now()): Promise<{ id: string; attempts: Attempt[] }> {
   let out: { id: string; attempts: Attempt[] } | null = null;
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await exclusive(db, async (txn) => {
     out = (await getActiveTest(txn)) ?? { id: await startTest(txn, now), attempts: [] };
   });
   return out!;
@@ -97,7 +99,7 @@ export async function removeLastAttempt(db: SQLiteDatabase, sessionId: string) {
 }
 
 export async function completeTest(db: SQLiteDatabase, sessionId: string, rating: Rating, now = Date.now()) {
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await exclusive(db, async (txn) => {
     // Re-check against the stored log so a dropped write can never produce a rating.
     const counts = await txn.getAllAsync<{ drill_id: string; n: number }>(
       'SELECT drill_id, COUNT(*) AS n FROM attempts WHERE session_id = ? GROUP BY drill_id',

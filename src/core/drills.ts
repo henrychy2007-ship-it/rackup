@@ -36,6 +36,22 @@ export interface TipContact {
 
 export type DrillScoring = 'pot' | 'zone';
 
+export type Spin = 'none' | 'stop' | 'backspin' | 'topspin' | 'stun';
+
+/** Copy for the 4-step coaching deck (cover, strike zone, mechanics, follow-through, target). */
+export interface Coach {
+  hook: string;
+  coverLabel: string;
+  bridge: string;
+  strikeCaption: string;
+  spin: Spin;
+  mechanicsTitle: string;
+  mechanicsCaption: string;
+  throughCaption: string;
+  throughChip: string;
+  targetCaption: string;
+}
+
 export interface Drill {
   id: string;
   number: number;
@@ -52,6 +68,7 @@ export interface Drill {
   scoringNote: string;
   tip?: TipContact;
   diagram: Diagram;
+  coach: Coach;
 }
 
 export interface DrillLibrary {
@@ -97,6 +114,12 @@ export function validateLibrary(json: unknown): DrillLibrary {
       if (p.points.length < 2 || !p.points.every(inTable)) err(`${w}: path points must be on the table`);
     });
     if (g.zone && !inTable(g.zone.at)) err(`${w}: zone off table`);
+    const c = d.coach;
+    const SPINS: readonly Spin[] = ['none', 'stop', 'backspin', 'topspin', 'stun'];
+    if (!c || !SPINS.includes(c.spin)) err(`${w}: coach missing or bad spin`);
+    for (const k of ['hook', 'coverLabel', 'bridge', 'strikeCaption', 'mechanicsTitle', 'mechanicsCaption', 'throughCaption', 'throughChip', 'targetCaption'] as const) {
+      if (typeof c[k] !== 'string' || c[k].length === 0) err(`${w}: coach.${k} missing`);
+    }
   });
   return lib;
 }

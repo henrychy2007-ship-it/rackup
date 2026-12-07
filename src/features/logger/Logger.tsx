@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,6 +20,10 @@ interface Props {
   /** Overrides for drill logging; default to the rating-test skill. */
   title?: string;
   options?: readonly AttemptResult[];
+  /** Small illustration between the status and the buttons (drill diagram). */
+  visual?: ReactNode;
+  /** Small line above the title, e.g. "Drill 2 of 3". */
+  kicker?: string;
 }
 
 const VARIANT = { make: 'primary', in: 'primary', close: 'neutral', miss: 'out', out: 'out' } as const;
@@ -27,7 +32,10 @@ const dotColor = (r: AttemptResult | undefined) =>
   r === undefined ? colors.border : r === 'make' || r === 'in' ? colors.felt : r === 'close' ? colors.warn : colors.outText;
 
 /** One-handed: status up top, giant targets in the bottom thumb zone, nothing else. */
-export function Logger({ skill, logged, canUndo, onResult, onUndo, title, options }: Props) {
+export function Logger({ skill, logged, canUndo, onResult, onUndo, title, options, visual, kicker }: Props) {
+  // Current run of clean results (make / in zone), shown as a quiet streak counter.
+  let streak = 0;
+  for (let i = logged.length - 1; i >= 0 && (logged[i] === 'make' || logged[i] === 'in'); i--) streak++;
   const shot = Math.min(logged.length + 1, ATTEMPTS_PER_SKILL);
 
   const tap = (r: AttemptResult) => {
@@ -40,10 +48,12 @@ export function Logger({ skill, logged, canUndo, onResult, onUndo, title, option
       <View style={styles.top}>
         <View style={styles.headRow}>
           <View style={styles.headText}>
+            {kicker && <Text style={styles.kicker}>{kicker}</Text>}
             <Text style={styles.skill}>{title ?? (skill ? SKILL_BRIEFS[skill].name : '')}</Text>
             <Text style={[styles.count, tabular]} accessibilityLabel={`Shot ${shot} of ${ATTEMPTS_PER_SKILL}`}>
               {shot}/{ATTEMPTS_PER_SKILL}
             </Text>
+            {streak >= 2 && <Text style={[styles.streak, tabular]}>🔥 {streak} in a row</Text>}
           </View>
           <Pressable
             onPress={() => {
@@ -73,6 +83,8 @@ export function Logger({ skill, logged, canUndo, onResult, onUndo, title, option
         </View>
       </View>
 
+      {visual && <View style={styles.visual}>{visual}</View>}
+
       <View style={styles.thumbZone}>
         <View style={styles.buttons}>
           {(options ?? (skill ? RESULT_OPTIONS[skill] : [])).map((r) => (
@@ -100,6 +112,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   undoText: { color: colors.text, fontSize: type.label, fontWeight: '700' },
+  kicker: { color: colors.felt, fontSize: 14, fontWeight: '800', letterSpacing: 1.5 },
+  streak: { color: colors.warn, fontSize: type.body, fontWeight: '700' },
+  visual: { alignItems: 'center', paddingTop: space.md },
   dots: { flexDirection: 'row', justifyContent: 'space-between' },
   dot: { width: 22, height: 22, borderRadius: 11 },
   dotCurrent: { borderWidth: 2, borderColor: colors.text },

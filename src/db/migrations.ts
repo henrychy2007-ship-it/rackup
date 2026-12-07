@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { exclusive } from './tx';
+
 /**
  * Append-only. Each entry upgrades PRAGMA user_version from index to index + 1
  * inside one transaction. Never edit a shipped migration; add a new one.
@@ -72,7 +74,7 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   while (version < SCHEMA_VERSION) {
     const sql = MIGRATIONS[version]!;
     const next = version + 1;
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await exclusive(db, async (txn) => {
       await txn.execAsync(sql);
       await txn.execAsync(`PRAGMA user_version = ${next}`);
     });

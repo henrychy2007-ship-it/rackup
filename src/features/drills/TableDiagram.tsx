@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-import Svg, { Circle, G, Polyline, Rect } from 'react-native-svg';
+import { useId } from 'react';
+import Svg, { Circle, Defs, G, Polygon, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Diagram, Point } from '@/core/drills';
 import { lounge } from '@/ui/theme';
@@ -23,6 +24,22 @@ const length = (p: readonly Point[]) =>
   }, 0);
 
 const AnimatedPolyline = Animated.createAnimatedComponent(Polyline);
+const AnimatedG = Animated.createAnimatedComponent(G);
+
+/** Arrowhead at the end of a path, pointing along its last segment. */
+function arrowHead(p: readonly Point[]): string {
+  const [ax, ay] = px(p[p.length - 2]!);
+  const [bx, by] = px(p[p.length - 1]!);
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const ux = (bx - ax) / len;
+  const uy = (by - ay) / len;
+  const s = 7;
+  return [
+    `${bx + ux * 2},${by + uy * 2}`,
+    `${bx - ux * s * 1.6 + -uy * s},${by - uy * s * 1.6 + ux * s}`,
+    `${bx - ux * s * 1.6 - -uy * s},${by - uy * s * 1.6 - ux * s}`,
+  ].join(' ');
+}
 
 const POCKETS: Point[] = [
   [0, 0], [4, 0], [0, 4], [4, 4], [0, 8], [4, 8],
@@ -34,10 +51,13 @@ interface Props {
   width: number;
   /** Draw the paths on once when mounted. Off = static. */
   animate?: boolean;
+  /** Turn the table on its side (head rail on the left) for short panels. */
+  landscape?: boolean;
 }
 
-export function TableDiagram({ diagram, width, animate = true }: Props) {
+export function TableDiagram({ diagram, width, animate = true, landscape = false }: Props) {
   const [progress] = useState(() => new Animated.Value(animate ? 0 : 1));
+  const gid = `cloth${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   useEffect(() => {
     if (!animate) return;
@@ -56,11 +76,24 @@ export function TableDiagram({ diagram, width, animate = true }: Props) {
   const z = diagram.zone;
 
   return (
-    <Svg width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} accessibilityLabel="Table diagram">
+    <Svg
+      width={width}
+      height={landscape ? (width * W) / H : (width * H) / W}
+      viewBox={landscape ? `0 0 ${H} ${W}` : `0 0 ${W} ${H}`}
+      accessibilityLabel="Table diagram"
+    >
+      <G transform={landscape ? `translate(0 ${W}) rotate(-90)` : undefined}>
       {/* Rails and cloth */}
       <Rect x={0} y={0} width={W} height={H} rx={14} fill={lounge.rail} />
       <Rect x={RAIL - 3} y={RAIL - 3} width={4 * U + 6} height={8 * U + 6} rx={4} fill={lounge.railEdge} />
-      <Rect x={RAIL} y={RAIL} width={4 * U} height={8 * U} fill={lounge.cloth} />
+      <Defs>
+        <RadialGradient id={gid} cx="50%" cy="45%" r="70%">
+          <Stop offset="0" stopColor="#23885A" />
+          <Stop offset="0.7" stopColor="#1A6A45" />
+          <Stop offset="1" stopColor="#11492F" />
+        </RadialGradient>
+      </Defs>
+      <Rect x={RAIL} y={RAIL} width={4 * U} height={8 * U} fill={`url(#${gid})`} />
       {/* Head string, faint */}
       <Polyline points={pts([[0, 6], [4, 6]])} stroke="rgba(255,255,255,0.12)" strokeWidth={1} strokeDasharray="4 5" />
 
@@ -116,9 +149,28 @@ export function TableDiagram({ diagram, width, animate = true }: Props) {
         );
       })}
 
+      {/* Arrowheads fade in as the paths finish */}
+      <AnimatedG opacity={progress.interpolate({ inputRange: [0, 0.85, 1], outputRange: [0, 0, 1] })}>
+        {diagram.paths.map((p, i) => (
+          <Polygon key={i} points={arrowHead(p.points)} fill={p.kind === 'cue' ? lounge.cuePath : lounge.objectPath} />
+        ))}
+      </AnimatedG>
+
+      {/* Ghost ball: where the cue ball's centre must be at contact */}
+      {(() => {
+        const first = diagram.paths.find((p) => p.kind === 'cue');
+        const end = first?.points[1];
+        if (!end) return null;
+        const [gx, gy] = px(end);
+        if (Math.hypot(gx - obx, gy - oby) > BALL_R * 3) return null;
+        return <Circle cx={gx} cy={gy} r={BALL_R} fill="none" stroke="#FFFFFFAA" strokeWidth={1.2} strokeDasharray="2.5 2.5" />;
+      })()}
+
       {/* Balls on top */}
+      <Circle cx={cbx} cy={cby} r={BALL_R + 5} fill="none" stroke="#FFFFFF66" strokeWidth={1} strokeDasharray="3 3" />
       <Circle cx={obx} cy={oby} r={BALL_R} fill={lounge.objectBall} stroke="#00000055" strokeWidth={1} />
       <Circle cx={cbx} cy={cby} r={BALL_R} fill="#FAFAF7" stroke="#00000055" strokeWidth={1} />
+      </G>
     </Svg>
   );
 }

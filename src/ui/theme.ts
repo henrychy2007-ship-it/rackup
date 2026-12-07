@@ -52,6 +52,10 @@ export const lounge = {
   objectBall: '#F5C518',
   cuePath: '#F3F4F6',
   objectPath: '#FACC15',
+  accent: '#E5484D',
+  feltLight: '#1F7A50',
+  feltDark: '#0B2E1E',
+  caption: 'rgba(8, 40, 26, 0.92)',
   flame: '#FB923C',
   flameCore: '#FDE68A',
 } as const;

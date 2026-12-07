@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { exclusive } from './tx';
+
 import type { BackupAttempt, BackupData, BackupRating, BackupSession, BackupTableDay, BackupV1 } from '@/core/backup';
 
 export async function readSnapshot(db: SQLiteDatabase): Promise<BackupData> {
@@ -39,7 +41,7 @@ export async function countLocal(db: SQLiteDatabase): Promise<{ sessions: number
  * Any failure rolls back and leaves the current data untouched.
  */
 export async function restoreSnapshot(db: SQLiteDatabase, b: BackupV1): Promise<void> {
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await exclusive(db, async (txn) => {
     await txn.execAsync('DELETE FROM ratings; DELETE FROM attempts; DELETE FROM sessions;');
 
     const s = await txn.prepareAsync(

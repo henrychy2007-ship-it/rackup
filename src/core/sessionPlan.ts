@@ -11,7 +11,7 @@ export interface PlanDrill {
   tag: DrillTag;
 }
 
-export type PlanReason = 'weakest' | 'second' | 'stale';
+export type PlanReason = 'weakest' | 'second' | 'stale' | 'solo' | 'program';
 
 export interface PlanSlot {
   drillId: string;

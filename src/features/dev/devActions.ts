@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { exclusive } from '@/db/tx';
+
 import { RATING_TEST_CONTENT_VERSION } from '@/content/ratingTest';
 import type { EntitlementState } from '@/core/entitlements';
 import { rateTest, SCORING_VERSION } from '@/core/scoring';
@@ -88,7 +90,7 @@ export async function addHallSession(db: SQLiteDatabase, day: string, now = Date
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Use YYYY-MM-DD');
   const at = timestampFor(day, now);
   const id = `dev-hall-${at}-${rnd()}`;
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await exclusive(db, async (txn) => {
     await txn.runAsync(
       `INSERT INTO sessions (id, kind, started_at, ended_at, local_day, iso_week, content_version, scoring_version)
        VALUES (?, 'practice', ?, ?, ?, ?, 1, ?)`,
@@ -128,7 +130,7 @@ export async function setWeekTableDays(db: SQLiteDatabase, n: number, now = Date
     return localDay(d.getTime(), tz(d.getTime()));
   });
   let result = '';
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await exclusive(db, async (txn) => {
     await txn.runAsync(`DELETE FROM sessions WHERE id LIKE 'dev-day-%' AND iso_week = ?`, week);
     const real = (await txn.getAllAsync<{ local_day: string }>('SELECT local_day FROM table_days WHERE iso_week = ?', week)).map(
       (r) => r.local_day,

@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { migrate } from '@/db/migrations';
+import { EntitlementProvider } from '@/features/purchases/EntitlementProvider';
 import { colors } from '@/ui/theme';
 
 function Splash() {
@@ -19,6 +20,7 @@ export default function RootLayout() {
   return (
     <Suspense fallback={<Splash />}>
       <SQLiteProvider databaseName="rackup.db" onInit={migrate} useSuspense>
+        <EntitlementProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
           <Stack.Screen name="index" />
@@ -29,7 +31,10 @@ export default function RootLayout() {
           <Stack.Screen name="drills" />
           <Stack.Screen name="drill/[id]" />
           <Stack.Screen name="session" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="dev" />
         </Stack>
+        </EntitlementProvider>
       </SQLiteProvider>
     </Suspense>
   );

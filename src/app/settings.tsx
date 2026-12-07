@@ -113,6 +113,11 @@ export default function SettingsScreen() {
         </View>
 
         <Disclaimer />
+        {__DEV__ && (
+          <Pressable onPress={() => router.push('/dev')} hitSlop={12} accessibilityRole="button" style={styles.dev}>
+            <Text style={styles.devText}>Dev menu</Text>
+          </Pressable>
+        )}
         <Text style={[styles.version, tabular]}>RackUp {Constants.expoConfig?.version ?? ''}</Text>
       </ScrollView>
     </SafeAreaView>
@@ -138,5 +143,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: type.body },
   ok: { color: colors.felt, fontSize: type.body, fontWeight: '600' },
   error: { color: colors.outText, fontSize: type.body },
+  dev: { alignSelf: 'center', borderWidth: 1, borderColor: colors.warn, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
+  devText: { color: colors.warn, fontSize: type.body, fontWeight: '700' },
   version: { color: colors.dim, fontSize: type.body, textAlign: 'center' },
 });

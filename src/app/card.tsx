@@ -1,11 +1,16 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { hasPro } from '@/core/entitlements';
 import { useLatestRating } from '@/db/hooks';
+import { getMeta, setMeta } from '@/db/meta';
+import { track } from '@/features/analytics/track';
 import { RatingCard, type CardHandle } from '@/features/card/RatingCard';
 import { shareRatingCard } from '@/features/card/shareCard';
+import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { useTierReveal } from '@/features/rating/useTierReveal';
 import { BigButton } from '@/ui/components/BigButton';
 import { colors, space, type } from '@/ui/theme';
@@ -18,13 +23,27 @@ export default function CardScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const done = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const db = useSQLiteContext();
+  const { after } = useLocalSearchParams<{ after?: string }>();
+  const ent = useEntitlement();
+
+  // Rating and card first; the trial offer follows once, after the first completed test.
+  const done = async () => {
+    if (after === 'test' && !hasPro(ent.state) && !(await getMeta(db, 'first_paywall_shown'))) {
+      await setMeta(db, 'first_paywall_shown', '1');
+      router.replace({ pathname: '/paywall', params: { source: 'first_test' } });
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
 
   const share = async () => {
     setBusy(true);
     setError(null);
     try {
       await shareRatingCard(cardRef);
+      if (rating) track('card_shared', { tier: rating.tier });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

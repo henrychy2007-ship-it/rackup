@@ -8,6 +8,7 @@ import { SKILL_BRIEFS } from '@/content/ratingTest';
 import { attemptsFor, currentSkill, rateTest } from '@/core/scoring';
 import { SKILLS, type Attempt, type AttemptResult, type Skill } from '@/core/types';
 import { addAttempt, completeTest, removeLastAttempt, resumeOrStartTest } from '@/db/ratingTests';
+import { track } from '@/features/analytics/track';
 import { Logger } from '@/features/logger/Logger';
 import { BigButton } from '@/ui/components/BigButton';
 import { Disclaimer } from '@/ui/components/Disclaimer';
@@ -59,7 +60,9 @@ export default function RatingTestScreen() {
       await writes.current;
       if (!rating || !sessionId.current) throw new Error('Test is incomplete');
       await completeTest(db, sessionId.current, rating);
-      router.replace('/card');
+      const { tier, overall, skills } = rating;
+      track('test_completed', { tier, overall, potting: skills.potting, speed: skills.speed, cue_ball: skills.cueBall });
+      router.replace({ pathname: '/card', params: { after: 'test' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }

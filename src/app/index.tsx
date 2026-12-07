@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { drillById } from '@/content/drills';
 import { TEST_TIME_COPY } from '@/content/ratingTest';
+import { canUse } from '@/core/entitlements';
 import type { RetestStatus } from '@/core/retest';
 import type { PlanSlot } from '@/core/sessionPlan';
 import { FLAME_DAYS, type WeekStatus } from '@/core/weekly';
@@ -11,6 +12,7 @@ import { tierLabel } from '@/core/tiers';
 import type { StoredRating } from '@/db/ratingTests';
 import { useFlameIgnite } from '@/features/home/useFlameIgnite';
 import { useHomeData, type HomeData } from '@/features/home/useHomeData';
+import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { useTierReveal } from '@/features/rating/useTierReveal';
 import { reasonLabel } from '@/features/session/reasons';
 import { BigButton } from '@/ui/components/BigButton';
@@ -21,6 +23,7 @@ import { TierMark } from '@/ui/components/TierMark';
 import { colors, condensed, lounge, radius, space, tabular, type } from '@/ui/theme';
 
 const startTest = () => router.push('/test');
+const openPaywall = (source: 'hall_session' | 'retest') => router.push({ pathname: '/paywall', params: { source } });
 
 function TopBar() {
   return (
@@ -95,6 +98,8 @@ function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
 }
 
 function SessionHub({ plan, inProgress }: { plan: PlanSlot[]; inProgress: boolean }) {
+  const { state } = useEntitlement();
+  const start = () => (canUse('hall_session', state) ? router.push('/session') : openPaywall('hall_session'));
   return (
     <View style={styles.hub}>
       <Text style={[styles.hubTitle, condensed]}>HALL SESSION</Text>
@@ -111,7 +116,7 @@ function SessionHub({ plan, inProgress }: { plan: PlanSlot[]; inProgress: boolea
           </View>
         );
       })}
-      <BigButton label={inProgress ? 'Resume this session' : 'Start this session'} onPress={() => router.push('/session')} />
+      <BigButton label={inProgress ? 'Resume this session' : 'Start this session'} onPress={start} />
     </View>
   );
 }
@@ -134,6 +139,15 @@ function WeekCard({ week, weeksInARow }: { week: WeekStatus; weeksInARow: number
 }
 
 function RetestLine({ status }: { status: RetestStatus }) {
+  const { state } = useEntitlement();
+  // Free / expired: a re-test opens the paywall instead of showing session progress they can't make.
+  if ((status.state === 'locked' || status.state === 'unlocked') && !canUse('retest', state)) {
+    return (
+      <Pressable onPress={() => openPaywall('retest')} hitSlop={12} accessibilityRole="button" style={styles.retake}>
+        <Text style={styles.retakeText}>Retake rating test · Pro</Text>
+      </Pressable>
+    );
+  }
   if (status.state === 'locked') {
     return (
       <Text style={[styles.locked, tabular]}>

@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DRILLS, drillById } from '@/content/drills';
 import { DRILL_RESULTS, drillScore } from '@/core/drills';
+import { canUse } from '@/core/entitlements';
 import { retestStatus } from '@/core/retest';
 import { buildHallPlan } from '@/core/sessionPlan';
 import type { AttemptResult } from '@/core/types';
@@ -20,8 +21,10 @@ import {
   type DrillAttempt,
 } from '@/db/practice';
 import { getLatestRating, removeLastAttempt, type StoredRating } from '@/db/ratingTests';
+import { track } from '@/features/analytics/track';
 import { DrillSheet } from '@/features/drills/DrillSheet';
 import { Logger } from '@/features/logger/Logger';
+import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { reasonLabel } from '@/features/session/reasons';
 import { AnimatedSkillBars } from '@/ui/components/AnimatedSkillBars';
 import { BigButton } from '@/ui/components/BigButton';
@@ -56,7 +59,16 @@ export default function HallSessionScreen() {
     setAttempts(next);
   };
 
+  const ent = useEntitlement();
+  const allowed = canUse('hall_session', ent.state);
+
   useEffect(() => {
+    if (ent.loading) return;
+    // Starting or resuming a logged hall session needs Pro; Home already routes there, this guards deep links.
+    if (!allowed) {
+      router.replace({ pathname: '/paywall', params: { source: 'hall_session' } });
+      return;
+    }
     let alive = true;
     (async () => {
       const rating = await getLatestRating(db);
@@ -72,7 +84,7 @@ export default function HallSessionScreen() {
     return () => {
       alive = false;
     };
-  }, [db]);
+  }, [db, ent.loading, allowed]);
 
   const finish = async () => {
     const hall = hallRef.current;
@@ -81,6 +93,7 @@ export default function HallSessionScreen() {
     try {
       await writes.current;
       await completeHallSession(db, hall.id);
+      track('session_completed', {});
       const rating = await getLatestRating(db);
       if (!rating) throw new Error('No rating found');
       setSummary({ rating, sinceTest: await countHallSessionsSince(db, rating.createdAt) });

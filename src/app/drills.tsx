@@ -4,12 +4,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DRILLS, drillBadge, NOT_RATED_COPY, TAG_LABELS, TAG_ORDER } from '@/content/drills';
+import { canOpenDrill } from '@/core/entitlements';
 import type { DrillTag } from '@/core/sessionPlan';
+import { useEntitlement } from '@/features/purchases/EntitlementProvider';
 import { Pill } from '@/ui/components/Pill';
 import { colors, condensed, lounge, radius, space, type } from '@/ui/theme';
 
 export default function DrillLibrary() {
   const [tag, setTag] = useState<DrillTag | null>(null);
+  const { state } = useEntitlement();
   const shown = tag ? DRILLS.filter((d) => d.tag === tag) : DRILLS;
 
   return (
@@ -32,7 +35,11 @@ export default function DrillLibrary() {
         {shown.map((d) => (
           <Pressable
             key={d.id}
-            onPress={() => router.push({ pathname: '/drill/[id]', params: { id: d.id } })}
+            onPress={() =>
+              canOpenDrill(d, state)
+                ? router.push({ pathname: '/drill/[id]', params: { id: d.id } })
+                : router.push({ pathname: '/paywall', params: { source: 'library_drill' } })
+            }
             accessibilityRole="button"
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
@@ -40,6 +47,7 @@ export default function DrillLibrary() {
               <Pill label={drillBadge(d)} />
               {d.testLayout && <Pill label="Test layout" tone="muted" />}
               {!d.rated && <Pill label={NOT_RATED_COPY} tone="muted" />}
+              {!canOpenDrill(d, state) && <Pill label="Pro" tone="light" />}
             </View>
             <Text style={[styles.name, condensed]}>{d.name.toUpperCase()}</Text>
             <Text style={styles.goal}>{d.goal}</Text>

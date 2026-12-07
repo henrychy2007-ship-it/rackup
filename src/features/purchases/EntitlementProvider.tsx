@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import Purchases, { PACKAGE_TYPE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
 import { ENTITLEMENT_STATES, stateFromStore, type EntitlementState } from '@/core/entitlements';
-import { getMeta } from '@/db/meta';
+import { getMeta, setMeta } from '@/db/meta';
 import { track } from '@/features/analytics/track';
 
 import { PRO_ENTITLEMENT, REVENUECAT_API_KEY, type PlanId } from './config';
@@ -97,7 +97,14 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
 
   const purchase = useCallback(async (plan: PlanId): Promise<PurchaseOutcome> => {
     const pkg = packages[plan];
-    if (!configured || !pkg) throw new Error('Purchases are not available in this build yet.');
+    if (!configured || !pkg) {
+      // Expo Go / no store keys: a dev build simulates the purchase so the Pro flow can be tried.
+      if (!__DEV__) throw new Error('Purchases are not available in this build yet.');
+      const simulated: EntitlementState = plan === 'lifetime' ? 'subscribed' : 'trial-active';
+      await setMeta(db, 'dev_entitlement', simulated);
+      setOverride(simulated);
+      return 'purchased';
+    }
     try {
       const { customerInfo, productIdentifier } = await Purchases.purchasePackage(pkg);
       const next = fromInfo(customerInfo);
@@ -109,7 +116,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
       if ((e as { userCancelled?: boolean }).userCancelled) return 'cancelled';
       throw e;
     }
-  }, [packages]);
+  }, [packages, db]);
 
   const restore = useCallback(async () => {
     if (!configured) throw new Error('Purchases are not available in this build yet.');

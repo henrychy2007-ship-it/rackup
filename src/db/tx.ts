@@ -1,5 +1,4 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { Platform } from 'react-native';
 
 export type Txn = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync' | 'prepareAsync'>;
 
@@ -8,6 +7,7 @@ export type Txn = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getFirstAsync
  * transactions, so it falls back to a regular one on the same connection.
  */
 export async function exclusive(db: SQLiteDatabase, task: (txn: Txn) => Promise<void>): Promise<void> {
-  if (Platform.OS === 'web') return db.withTransactionAsync(() => task(db));
+  // EXPO_OS is inlined by babel-preset-expo; avoids pulling react-native into node tests.
+  if (process.env.EXPO_OS === 'web') return db.withTransactionAsync(() => task(db));
   return db.withExclusiveTransactionAsync(task);
 }

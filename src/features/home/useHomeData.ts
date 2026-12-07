@@ -21,6 +21,7 @@ import { localDay } from '@/core/time';
 import { SKILLS, type Skill, type TierId } from '@/core/types';
 import { consecutiveWeeks, weekStatus, type WeekStatus } from '@/core/weekly';
 import { useFocusQuery } from '@/db/hooks';
+import { getMeta } from '@/db/meta';
 import { loadSessionLogs } from '@/db/logs';
 import { countHallSessionsSince, getActiveHall, getLastPracticed, getProgram, hasTestInProgress } from '@/db/practice';
 import { listRatings, type StoredRating } from '@/db/ratingTests';
@@ -53,6 +54,8 @@ export interface HomeData {
   bests: ReturnType<typeof drillBests>;
   tableDays: string[];
   weakest: Skill | null;
+  /** Finished (or skipped) the first-run intro. */
+  onboarded: boolean;
 }
 
 export function todayLocal(now = Date.now()): string {
@@ -60,13 +63,14 @@ export function todayLocal(now = Date.now()): string {
 }
 
 async function load(db: SQLiteDatabase): Promise<HomeData> {
-  const [history, active, last, testInProgress, logs, programMeta] = await Promise.all([
+  const [history, active, last, testInProgress, logs, programMeta, onboarding] = await Promise.all([
     listRatings(db),
     getActiveHall(db),
     getLastPracticed(db),
     hasTestInProgress(db),
     loadSessionLogs(db),
     getProgram(db),
+    getMeta(db, 'onboarding'),
   ]);
   const rating = history[0] ?? null;
   const hallSessionsSinceTest = rating ? await countHallSessionsSince(db, rating.createdAt) : 0;
@@ -96,6 +100,7 @@ async function load(db: SQLiteDatabase): Promise<HomeData> {
     bests: drillBests(logs, DRILL_DEFS),
     tableDays,
     weakest,
+    onboarded: onboarding !== null || history.length > 0,
   };
 }
 

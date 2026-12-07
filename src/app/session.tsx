@@ -9,7 +9,7 @@ import { DRILLS, drillById } from '@/content/drills';
 import { DRILL_RESULTS, drillScore } from '@/core/drills';
 import { canUse } from '@/core/entitlements';
 import { PROGRAMS, programStatus } from '@/core/programs';
-import { levelFor, sessionXp, stars, type SessionLog } from '@/core/progression';
+import { levelFor, sessionXp, stars } from '@/core/progression';
 import { retestStatus } from '@/core/retest';
 import { buildHallPlan, type PlanSlot } from '@/core/sessionPlan';
 import type { AttemptResult } from '@/core/types';
@@ -309,8 +309,6 @@ export default function SessionScreen() {
   );
 }
 
-// Re-exported for the summary list.
-export type { SessionLog };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: space.md },

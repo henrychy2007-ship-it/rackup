@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-import { useId } from 'react';
 import Svg, { Circle, Defs, G, Polygon, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Diagram, Point } from '@/core/drills';

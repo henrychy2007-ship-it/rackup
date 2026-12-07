@@ -14,15 +14,16 @@ type Source = 'first_test' | 'hall_session' | 'library_drill' | 'retest';
 
 const HEADLINES: Record<Source, string> = {
   first_test: 'Now train what the test found.',
-  hall_session: 'Hall sessions are part of RackUp Pro.',
-  library_drill: 'This drill is part of RackUp Pro.',
-  retest: 'Re-tests are part of RackUp Pro.',
+  hall_session: 'Climb a rank in 4 weeks.',
+  library_drill: 'Unlock every coaching deck.',
+  retest: 'Prove you got better.',
 };
 
 const BENEFITS = [
-  'Hall sessions: 3 drills picked from your weakest skills',
-  'All 8 drills with table diagrams and tip contact',
-  'Re-test after 2 sessions to move your rating',
+  '4-week programs: Bronze → Silver, Silver → Gold',
+  'All 8 drills with step-by-step coaching decks',
+  'Hall sessions built from your weakest skills',
+  'Re-tests, skill trends, stars and XP for every drill',
 ];
 
 const PLANS: { id: PlanId; title: string; period: string; trial: boolean }[] = [
@@ -46,7 +47,7 @@ export default function Paywall() {
     setBusy(true);
     setMessage(null);
     try {
-      if ((await ent.purchase(plan)) === 'purchased') close();
+      if ((await ent.purchase(plan)) === 'purchased') router.replace('/pro-welcome');
     } catch (e) {
       setMessage(e instanceof Error ? e.message : String(e));
     } finally {

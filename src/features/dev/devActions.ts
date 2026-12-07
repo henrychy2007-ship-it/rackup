@@ -101,8 +101,15 @@ export async function addHallSession(db: SQLiteDatabase, day: string, now = Date
       isoWeek(at, tz(at)),
       SCORING_VERSION,
     );
-    for (const [drill, result] of [['D01', 'make'], ['D04', 'in'], ['D06', 'close']] as const) {
+    // Mixed, slightly random results so stars, form and trends have something to show.
+    const pick = (drill: string) => {
+      const r = Math.random();
+      if (drill === 'D01') return r < 0.7 ? 'make' : 'miss';
+      return r < 0.5 ? 'in' : r < 0.8 ? 'close' : 'out';
+    };
+    for (const drill of ['D01', 'D04', 'D06']) {
       for (let i = 0; i < 10; i++) {
+        const result = pick(drill);
         await txn.runAsync(
           'INSERT INTO attempts (session_id, drill_id, shot_index, result, created_at) VALUES (?, ?, ?, ?, ?)',
           id,

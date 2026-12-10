@@ -44,7 +44,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'THE PROBLEM',
       caption: 'Clean cut… and the cue ball *scratches in the corner*.',
-      voice: 'Clean cut, and the cue ball scratches in the corner. You could have called it.',
+      voice: 'Clean cut shot and the cue ball scratches in the corner. You could have called that.',
       seconds: 3.6,
       balls: { cue: cb, '1': ob },
       cue: s0.cue,
@@ -55,7 +55,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'STUN = 90°',
       caption: 'No spin at contact: the cue ball leaves at *90°*, down the *tangent line*.',
-      voice: 'Stun it, no spin at contact, and the cue ball leaves at ninety degrees, down the tangent line.',
+      voice: 'Hit it with stun and the cue ball leaves at ninety degrees, right down the tangent line.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s1.cue,
@@ -71,7 +71,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'FOLLOW ≈ 30°',
       caption: 'Follow bends it *forward*, to about *30°* off your aim line.',
-      voice: 'With follow, it bends forward, about thirty degrees off your aim line. No scratch.',
+      voice: 'Use follow and it bends forward about thirty degrees off your aim line. No scratch.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s2.cue,
@@ -91,7 +91,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRAW > 90°',
       caption: 'Draw bends it *back past 90°*. More draw, more bend.',
-      voice: 'With draw, it bends back past ninety. More draw, more bend.',
+      voice: 'Use draw and it bends back past ninety. More draw means more bend.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s3.cue,
@@ -108,7 +108,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRILL',
       caption: '*Call it*: stun, follow or draw. *Point* where it stops. Then shoot.',
-      voice: 'Drill: call stun, follow, or draw, and point where it stops. Then shoot.',
+      voice: 'So here’s the drill. Call stun, follow or draw, point where it stops, then shoot.',
       seconds: 5.5,
       balls: { cue: cb, '1': ob },
       cue: { toward: contact },

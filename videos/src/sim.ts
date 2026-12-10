@@ -69,3 +69,17 @@ export function sfxEvents(step: Step): { kind: Sfx; at: number; volume: number }
   for (const s of step.sfx ?? []) ev.push({ ...s, volume: s.kind === 'rail' ? 0.7 : 0.85 });
   return ev;
 }
+
+/** When the step's last bit of motion or pop-in has settled, in seconds. */
+export function animEnd(step: Step): number {
+  const t = [
+    1.3, // contact dot animation
+    ...(step.moves ?? []).map((m) => m.at + m.dur),
+    ...(step.guides ?? []).map((g) => (g.at ?? 0.2) + 0.5),
+    ...(step.ghosts ?? []).map((g) => (g.appearAt ?? 0) + 0.35),
+    ...(step.labels ?? []).map((l) => l.appearAt + 0.3),
+    step.result ? step.result.appearAt + 0.6 : 0,
+    step.cue?.strikeAt !== undefined ? step.cue.strikeAt + 0.9 : 0,
+  ];
+  return Math.max(...t);
+}

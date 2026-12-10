@@ -5,7 +5,7 @@ import { loadFont } from '@remotion/fonts';
 import { Caption, ContactCard, Progress, RackMark, ResultCard, StepPill, TierChip, Wordmark } from './parts';
 import { TABLE_H, TABLE_W, TableBase, TableScene } from './Table';
 import { c, font, tierMetal, type Tier } from './theme';
-import { sfxEvents } from './sim';
+import { animEnd, sfxEvents } from './sim';
 import type { Step, Tip } from './types';
 import { voiceFor } from './voice';
 
@@ -13,22 +13,27 @@ loadFont({ family: 'Anton', url: staticFile('fonts/Anton.woff2') });
 loadFont({ family: 'Inter', url: staticFile('fonts/Inter-600.woff2'), weight: '600' });
 loadFont({ family: 'Inter', url: staticFile('fonts/Inter-800.woff2'), weight: '800' });
 
-const VOICE_IN = 0.15;
-const VOICE_TAIL = 0.45;
+const VOICE_IN = 0.05;
+const VOICE_TAIL = 0.2;
+const SETTLE = 0.35;
 
-/** Frame layout: each step lasts its `seconds`, stretched if its voiceover runs longer. */
+/**
+ * Frame layout. With a voiceover the voice drives the pace: a step lasts as long as its line,
+ * but never cuts off its own animation. Without one, it lasts `seconds`.
+ */
 function timeline(tip: Tip, fps: number) {
   const voice = voiceFor(tip);
-  const fit = (seconds: number, v: number | null | undefined) => Math.round(Math.max(seconds, v ? VOICE_IN + v + VOICE_TAIL : 0) * fps);
+  const fit = (seconds: number, v: number | null | undefined, settle: number) =>
+    Math.round((v ? Math.max(VOICE_IN + v + VOICE_TAIL, settle) : seconds) * fps);
   let from = 0;
   const steps = tip.steps.map((step, i) => {
-    const dur = fit(step.seconds, voice[i]);
+    const dur = fit(step.seconds, voice[i], animEnd(step) + SETTLE);
     const slot = { step, from, dur, voice: voice[i] ? `voice/${tip.id}/${i}.wav` : null };
     from += dur;
     return slot;
   });
   const endVoice = voice[tip.steps.length];
-  const end = { from, dur: fit(tip.endCard.seconds, endVoice), voice: endVoice ? `voice/${tip.id}/${tip.steps.length}.wav` : null };
+  const end = { from, dur: fit(tip.endCard.seconds, endVoice, 2.2), voice: endVoice ? `voice/${tip.id}/${tip.steps.length}.wav` : null };
   return { steps, end, total: end.from + end.dur };
 }
 
@@ -139,7 +144,7 @@ export const TipVideo: React.FC<{ tip: Tip }> = ({ tip }) => {
           ))}
         </Sequence>
         {voice && (
-          <Sequence from={from + Math.round(VOICE_IN * fps * (i === 0 ? 0.3 : 1))} layout="none">
+          <Sequence from={from + Math.round(VOICE_IN * fps)} layout="none">
             <Html5Audio src={staticFile(voice)} />
           </Sequence>
         )}

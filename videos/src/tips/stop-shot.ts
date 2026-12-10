@@ -15,6 +15,7 @@ export const stopShot: Tip = {
     {
       label: 'THE PROBLEM',
       caption: 'Straight shot, and your *cue ball follows it in?*',
+      voice: 'Straight shot and your cue ball follows it right in?',
       seconds: 3.4,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob, strikeAt: 1.0 },
@@ -29,6 +30,7 @@ export const stopShot: Tip = {
     {
       label: 'STEP 1: LINE IT UP',
       caption: 'Cue ball, object ball, pocket: *one straight line*.',
+      voice: 'Line up the cue ball, the object ball and the pocket in one straight line.',
       seconds: 4,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob },
@@ -43,6 +45,7 @@ export const stopShot: Tip = {
     {
       label: 'STEP 2: CONTACT',
       caption: 'Hit *center*, or a hair *below*. No top spin.',
+      voice: 'Hit center or just a hair below. No top spin.',
       seconds: 4,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob },
@@ -53,6 +56,7 @@ export const stopShot: Tip = {
     {
       label: 'STEP 3: STROKE',
       caption: 'Smooth, *firm* stroke. The cue ball *stops dead*.',
+      voice: 'Smooth firm stroke and the cue ball stops dead.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob, strikeAt: 1.3 },
@@ -67,6 +71,7 @@ export const stopShot: Tip = {
     {
       label: 'DRILL',
       caption: 'Pot *5 in a row* from each spot, then *move back*.',
+      voice: 'Now pot five in a row from each spot and keep moving back.',
       seconds: 5.4,
       balls: { '1': ob },
       guides: [{ from: ob, to: pocket, tone: 'object', at: 0.1 }],

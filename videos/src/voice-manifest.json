@@ -50,5 +50,163 @@
         "seconds": 4.06
       }
     ]
+  },
+  "call-it-half-ball": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Half-ball cut with follow. Where does the cue ball go? A, B or C? Lock it in.",
+        "seconds": 4.82
+      },
+      {
+        "text": "It’s B. Follow bends the cue ball forward, about thirty degrees off your aim line.",
+        "seconds": 5.19
+      },
+      {
+        "text": "A is stun, ninety degrees down the tangent line. C is draw, back past ninety.",
+        "seconds": 4.98
+      },
+      {
+        "text": "Got it right? Send this to the friend who’d get it wrong.",
+        "seconds": 2.48
+      }
+    ]
+  },
+  "throw": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Slow cut shots miss thick. It’s not your aim. It’s physics.",
+        "seconds": 3.35
+      },
+      {
+        "text": "At slow speed, friction grabs the object ball and drags it along with the cue ball. That’s throw.",
+        "seconds": 5.73
+      },
+      {
+        "text": "Fix one. Hit it firmer. Faster balls slide apart before friction can grab.",
+        "seconds": 4.73
+      },
+      {
+        "text": "Fix two. Add outside english. The spin cancels the throw, even at soft speed.",
+        "seconds": 5.07
+      },
+      {
+        "text": "Drill. Five in a row at soft speed, then five more with outside english.",
+        "seconds": 4.6
+      }
+    ]
+  },
+  "rules-scratch-8": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "You scratched on the eight. Did you lose? Not always.",
+        "seconds": 2.86
+      },
+      {
+        "text": "If the eight goes in and you scratch, that’s a loss under every rule set.",
+        "seconds": 3.82
+      },
+      {
+        "text": "Miss it and scratch. Under WPA and BCA rules, that’s only a foul. Ball in hand. In APA it’s still a loss.",
+        "seconds": 8.16
+      },
+      {
+        "text": "Bar rules? Agree on this before you break. Which rules do you play? Comment.",
+        "seconds": 4.12
+      }
+    ]
+  },
+  "squirt": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Using side spin? Your aim just moved. Dead straight shot, add right english, and it misses.",
+        "seconds": 5.51
+      },
+      {
+        "text": "Side spin pushes the cue ball off your line, the opposite way. That’s squirt. The longer the shot, the bigger the miss.",
+        "seconds": 6.91
+      },
+      {
+        "text": "The fix. Aim at center first, then pivot from your back hand to add the spin. The pivot cancels the squirt.",
+        "seconds": 6.13
+      },
+      {
+        "text": "Drill. Same shot three ways. Center, left, then right english. Make all three in a row.",
+        "seconds": 5.1
+      }
+    ]
+  },
+  "leave-an-angle": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Straight-in shots are a trap. Dead straight on the one, pot it, stop, and now you’re stuck.",
+        "seconds": 4.58
+      },
+      {
+        "text": "A pro leaves an angle on the one. Now the cue ball has somewhere to go, right into shape for the two.",
+        "seconds": 5.84
+      },
+      {
+        "text": "Straight in, the cue ball can only go forward or back. An angle opens up the whole table.",
+        "seconds": 5.45
+      },
+      {
+        "text": "Drill. Pot the one and land in the box. Ten tries. Comment your score.",
+        "seconds": 3.92
+      }
+    ]
+  },
+  "lag-drill": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Can you score six out of ten on this? Up and back, stop inside the first diamond. Most players come up short.",
+        "seconds": 6.33
+      },
+      {
+        "text": "Cue ball on the head string. One rail, and it can’t touch the head rail on the way back.",
+        "seconds": 4.85
+      },
+      {
+        "text": "The secret is a smooth stroke every time. Change the length of your backswing, not how hard you hit.",
+        "seconds": 5.59
+      },
+      {
+        "text": "Ten tries. Six is Silver, eight is Gold. Comment your score.",
+        "seconds": 3.73
+      }
+    ]
+  },
+  "draw-dies": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Your draw shot dies because of speed, not spin. You hit it low, and it still rolls forward.",
+        "seconds": 5.39
+      },
+      {
+        "text": "Backspin wears off on the cloth. A slow ball on a long trip is rolling by the time it gets there.",
+        "seconds": 5.61
+      },
+      {
+        "text": "Same low tip, more speed. The spin survives the trip, and the cue ball comes back.",
+        "seconds": 4.81
+      },
+      {
+        "text": "Drill. Start one diamond apart and draw back a diamond. Make it three times, then add a diamond.",
+        "seconds": 5.93
+      }
+    ]
   }
 }

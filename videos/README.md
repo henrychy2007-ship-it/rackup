@@ -12,6 +12,17 @@ npm run still -- stop-shot out/thumb.png --frame=0
 
 (In a sandbox without Chrome downloads, add `--browser-executable=/path/to/chrome`.)
 
+Before posting, normalise loudness to social-media level (-14 LUFS):
+
+```bash
+ffmpeg -i out/stop-shot.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/stop-shot-post.mp4
+```
+
+## Audio
+
+- **Ball sounds** are synthesised (`npm run sfx`, output in `public/sfx`) and placed automatically: cue strike at `cue.strikeAt`, a clack whenever a numbered ball starts moving, a drop when a ball is pocketed. Add rail hits with a step's `sfx` list.
+- **Voiceover** uses Kokoro TTS (Apache-2.0, runs locally). Each step's `voice` line (or its caption) becomes `public/voice/<tip>/<n>.wav`, and the step stretches to fit. The *Tip voiceovers* GitHub workflow regenerates changed lines whenever a tip file changes and commits them back; `npm run voice` does the same locally (needs huggingface.co the first time). Lines whose text changed since generation are skipped at render time, so stale audio never plays.
+
 ## Adding a tip
 
 1. Copy `src/tips/stop-shot.ts` to `src/tips/<id>.ts` and list it in `src/tips/index.ts`.

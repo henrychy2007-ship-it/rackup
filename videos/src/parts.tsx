@@ -1,0 +1,212 @@
+import React from 'react';
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+
+import { c, font, tierMetal, type Tier } from './theme';
+import type { Step, Tone } from './types';
+
+const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+export const Wordmark: React.FC<{ size: number }> = ({ size }) => (
+  <span style={{ fontFamily: font.display, fontSize: size, letterSpacing: size * 0.04, lineHeight: 1 }}>
+    <span style={{ color: c.text }}>RACK</span>
+    <span style={{ color: c.felt }}>UP</span>
+  </span>
+);
+
+/** Small rack triangle used beside the wordmark. */
+export const RackMark: React.FC<{ size: number }> = ({ size }) => {
+  const r = size / 7;
+  const balls = [
+    [3, 1], [2, 2.75], [4, 2.75], [1, 4.5], [3, 4.5], [5, 4.5],
+  ].map(([x, y]) => [(x! * size) / 6, (y! * size) / 6] as const);
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {balls.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill={i === 0 ? c.gold : i === 4 ? '#111' : c.felt} stroke="#0B0C0E" strokeWidth={size * 0.02} />
+      ))}
+    </svg>
+  );
+};
+
+export const Progress: React.FC<{ steps: Step[]; fps: number }> = ({ steps, fps }) => {
+  const frame = useCurrentFrame();
+  let start = 0;
+  return (
+    <div style={{ display: 'flex', gap: 10, width: '100%' }}>
+      {steps.map((s, i) => {
+        const len = s.seconds * fps;
+        const k = Math.min(1, Math.max(0, (frame - start) / len));
+        start += len;
+        return (
+          <div key={i} style={{ flex: s.seconds, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
+            <div style={{ width: `${k * 100}%`, height: '100%', background: c.felt }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const StepPill: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame, fps, config: { damping: 14, stiffness: 180 } });
+  return (
+    <div
+      style={{
+        transform: `translateY(${(1 - k) * 24}px) scale(${0.9 + 0.1 * k})`,
+        opacity: k,
+        display: 'inline-block',
+        padding: '10px 28px',
+        borderRadius: 999,
+        background: 'rgba(250,204,21,0.12)',
+        border: `3px solid ${c.gold}`,
+        color: c.gold,
+        fontFamily: font.display,
+        fontSize: 44,
+        letterSpacing: 2,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/** Caption with *highlighted* words, revealed word by word. */
+export const Caption: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const words: { w: string; hi: boolean }[] = [];
+  let hi = false;
+  for (const raw of text.split(/\s+/)) {
+    const opens = raw.startsWith('*');
+    const closes = raw.endsWith('*') && raw.length > 1;
+    if (opens) hi = true;
+    words.push({ w: raw.replace(/\*/g, ''), hi });
+    if (closes) hi = false;
+  }
+  const enter = spring({ frame, fps, config: { damping: 16 } });
+  return (
+    <div
+      style={{
+        transform: `scale(${0.94 + 0.06 * enter})`,
+        opacity: enter,
+        background: 'rgba(5,6,8,0.92)',
+        border: `3px solid ${c.gold}`,
+        borderRadius: 28,
+        padding: '34px 40px',
+        minHeight: 200,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        fontFamily: font.body,
+        fontWeight: 800,
+        fontSize: 58,
+        lineHeight: 1.22,
+      }}
+    >
+      <div>
+        {words.map(({ w, hi: h }, i) => {
+          const on = interpolate(frame, [4 + i * 3.2, 8 + i * 3.2], [0, 1], clamp);
+          return (
+            <span key={i} style={{ color: h ? c.gold : c.text, opacity: 0.28 + 0.72 * on }}>
+              {w}{' '}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const panel: React.CSSProperties = {
+  flex: 1,
+  background: c.card,
+  border: `2px solid ${c.border}`,
+  borderRadius: 28,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 12,
+  padding: 18,
+};
+
+/** Cue ball face with the tip contact point. */
+export const ContactCard: React.FC<{ contact: NonNullable<Step['contact']> }> = ({ contact }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const D = 176;
+  const from = contact.from ?? { x: contact.x, y: contact.y };
+  const k = interpolate(frame, [0.4 * fps, 1.2 * fps], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const x = from.x + (contact.x - from.x) * k;
+  const y = from.y + (contact.y - from.y) * k;
+  const col = toneColor(contact.tone ?? 'bad');
+  const pulse = 1 + 0.18 * Math.sin((frame / fps) * Math.PI * 3);
+  const inR = D / 2 - 26;
+  return (
+    <div style={panel}>
+      <div style={{ fontFamily: font.display, fontSize: 34, color: c.muted, letterSpacing: 2 }}>WHERE TO HIT</div>
+      <svg width={D} height={D}>
+        <defs>
+          <radialGradient id="cb" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="75%" stopColor="#E9E6DC" />
+            <stop offset="100%" stopColor="#B9B5A8" />
+          </radialGradient>
+        </defs>
+        <circle cx={D / 2} cy={D / 2} r={D / 2 - 4} fill="url(#cb)" />
+        <line x1={D / 2} y1={14} x2={D / 2} y2={D - 14} stroke="rgba(0,0,0,0.22)" strokeWidth={3} strokeDasharray="6 6" />
+        <line x1={14} y1={D / 2} x2={D - 14} y2={D / 2} stroke="rgba(0,0,0,0.22)" strokeWidth={3} strokeDasharray="6 6" />
+        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={24 * pulse} fill={col} opacity={0.25} />
+        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={16} fill={col} stroke="#0B0C0E" strokeWidth={3} />
+      </svg>
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 34, color: col, textAlign: 'center' }}>{contact.note}</div>
+    </div>
+  );
+};
+
+export const ResultCard: React.FC<{ result: NonNullable<Step['result']> }> = ({ result }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame: frame - result.appearAt * fps, fps, config: { damping: 11, stiffness: 160 } });
+  const col = toneColor(result.tone);
+  const icon = result.tone === 'bad' ? '✕' : result.tone === 'good' ? '✓' : '★';
+  return (
+    <div style={{ ...panel, opacity: Math.min(1, k * 1.5), transform: `scale(${0.7 + 0.3 * k})`, borderColor: k > 0.05 ? col : c.border }}>
+      <div
+        style={{
+          width: 120, height: 120, borderRadius: 60, background: col, color: '#0B0C0E',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontFamily: font.body, fontWeight: 900, fontSize: 74,
+        }}
+      >
+        {icon}
+      </div>
+      <div style={{ fontFamily: font.display, fontSize: 58, color: col, letterSpacing: 1, textAlign: 'center', lineHeight: 1 }}>{result.title}</div>
+      {result.sub && <div style={{ fontFamily: font.body, fontWeight: 600, fontSize: 30, color: c.muted, textAlign: 'center' }}>{result.sub}</div>}
+    </div>
+  );
+};
+
+export const TierChip: React.FC<{ tier: Tier; size: number; lit?: number }> = ({ tier, size, lit = 1 }) => {
+  const [hi, mid, lo] = tierMetal[tier];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, opacity: 0.25 + 0.75 * lit }}>
+      <svg width={size} height={size} viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id={`t-${tier}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={hi} />
+            <stop offset="55%" stopColor={mid} />
+            <stop offset="100%" stopColor={lo} />
+          </linearGradient>
+        </defs>
+        <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill={`url(#t-${tier})`} stroke="rgba(0,0,0,0.5)" strokeWidth={3} />
+        <polygon points="50,22 76,37 76,63 50,78 24,63 24,37" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={3} />
+      </svg>
+      <div style={{ fontFamily: font.display, fontSize: size * 0.26, color: mid, letterSpacing: 1 }}>{tier.toUpperCase()}</div>
+    </div>
+  );
+};

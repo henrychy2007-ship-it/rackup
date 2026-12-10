@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*'],
+    ignores: ['dist/*', '.expo/*', 'videos/*'],
   },
   {
     // The rating core must stay pure TypeScript so it can be unit tested and reused (web, backend, mini-program).

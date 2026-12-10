@@ -1,61 +1,61 @@
 {
   "stop-shot": {
     "voice": "am_michael",
-    "speed": 1.12,
+    "speed": 1.3,
     "lines": [
       {
-        "text": "Straight shot, and your cue ball follows it in?",
-        "seconds": 3.2
+        "text": "Straight shot and your cue ball follows it right in?",
+        "seconds": 2.32
       },
       {
-        "text": "Cue ball, object ball, pocket: one straight line.",
-        "seconds": 3.95
+        "text": "Line up the cue ball, the object ball and the pocket in one straight line.",
+        "seconds": 3.59
       },
       {
-        "text": "Hit center, or a hair below. No top spin.",
-        "seconds": 3.55
+        "text": "Hit center or just a hair below. No top spin.",
+        "seconds": 2.64
       },
       {
-        "text": "Smooth, firm stroke. The cue ball stops dead.",
-        "seconds": 3.65
+        "text": "Smooth firm stroke and the cue ball stops dead.",
+        "seconds": 2.42
       },
       {
-        "text": "Pot 5 in a row from each spot, then move back.",
-        "seconds": 3.88
+        "text": "Now pot five in a row from each spot and keep moving back.",
+        "seconds": 3.18
       },
       {
         "text": "Train with RackUp. Waitlist link in bio.",
-        "seconds": 3.55
+        "seconds": 2.33
       }
     ]
   },
   "90-30-rule": {
     "voice": "am_michael",
-    "speed": 1.12,
+    "speed": 1.3,
     "lines": [
       {
-        "text": "Clean cut, and the cue ball scratches in the corner. You could have called it.",
-        "seconds": 4.7
+        "text": "Clean cut shot and the cue ball scratches in the corner. You could have called that.",
+        "seconds": 3.68
       },
       {
-        "text": "Stun it, no spin at contact, and the cue ball leaves at ninety degrees, down the tangent line.",
-        "seconds": 6.73
+        "text": "Hit it with stun and the cue ball leaves at ninety degrees, right down the tangent line.",
+        "seconds": 4.39
       },
       {
-        "text": "With follow, it bends forward, about thirty degrees off your aim line. No scratch.",
-        "seconds": 5.83
+        "text": "Use follow and it bends forward about thirty degrees off your aim line. No scratch.",
+        "seconds": 4.38
       },
       {
-        "text": "With draw, it bends back past ninety. More draw, more bend.",
-        "seconds": 4.43
+        "text": "Use draw and it bends back past ninety. More draw means more bend.",
+        "seconds": 3.75
       },
       {
-        "text": "Drill: call stun, follow, or draw, and point where it stops. Then shoot.",
-        "seconds": 4.93
+        "text": "So here’s the drill. Call stun, follow or draw, point where it stops, then shoot.",
+        "seconds": 4.13
       },
       {
         "text": "Get drills for your level in RackUp. Waitlist link in bio.",
-        "seconds": 4.53
+        "seconds": 3.12
       }
     ]
   }

@@ -110,7 +110,7 @@ function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
             <TierMark tier={rating.tier} shimmerKey={shimmerKey} size={104} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.kicker}>YOUR RANK</Text>
-              <Text style={[styles.tierName, condensed]}>{tierLabel(rating.tier).toUpperCase()}</Text>
+              <Text style={[styles.tierName, condensed, tierLabel(rating.tier).length >= 7 && styles.tierNameLong]}>{tierLabel(rating.tier).toUpperCase()}</Text>
               <Text style={[styles.overall, tabular]} accessibilityLabel={`Overall ${rating.overall} out of 100`}>
                 {rating.overall}
                 <Text style={styles.overallOf}> / 100</Text>
@@ -160,7 +160,7 @@ function Tested({ rating, data }: { rating: StoredRating; data: HomeData }) {
 
 function LevelHeader({ data }: { data: HomeData }) {
   const ignite = useFlameIgnite(data.week);
-  const next = nextReward(data.level.level);
+  const next = nextReward(data.level.level, data.bestTier);
   return (
     <View style={{ gap: 6 }}>
     <View style={styles.levelRow}>
@@ -362,6 +362,7 @@ const styles = StyleSheet.create({
   rankFelt: { borderRadius: radius.lg, padding: space.md, gap: space.md, overflow: 'hidden' },
   rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingLeft: space.md, paddingTop: space.sm },
   tierName: { color: colors.text, fontSize: 38, lineHeight: 40, letterSpacing: 1 },
+  tierNameLong: { fontSize: 30, lineHeight: 34 },
   overall: { color: colors.text, fontSize: 30, fontWeight: '900' },
   overallOf: { color: colors.text, opacity: 0.6, fontSize: type.body, fontWeight: '700' },
   nextText: { color: colors.text, fontSize: 14, fontWeight: '700' },

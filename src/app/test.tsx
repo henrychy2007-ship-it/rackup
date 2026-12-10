@@ -4,17 +4,34 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { drillById } from '@/content/drills';
 import { SKILL_BRIEFS } from '@/content/ratingTest';
 import { attemptsFor, currentSkill, rateTest } from '@/core/scoring';
 import { SKILLS, type Attempt, type AttemptResult, type Skill } from '@/core/types';
 import { addAttempt, completeTest, removeLastAttempt, resumeOrStartTest } from '@/db/ratingTests';
 import { track } from '@/features/analytics/track';
+import { TableDiagram } from '@/features/drills/TableDiagram';
+import { Felt } from '@/features/illustrations/Felt';
 import { Logger } from '@/features/logger/Logger';
 import { BigButton } from '@/ui/components/BigButton';
 import { Disclaimer } from '@/ui/components/Disclaimer';
 import { colors, radius, space, type } from '@/ui/theme';
 
 type Phase = 'loading' | 'brief' | 'log' | 'saving';
+
+/** Each test skill uses the same layout as its library drill, so the drawing is shared. */
+const TEST_DRILL: Record<Skill, string> = { potting: 'D02', speed: 'D04', cueBall: 'D06' };
+
+function TestLayout({ skill, width, caption }: { skill: Skill; width: number; caption?: string }) {
+  const drill = drillById(TEST_DRILL[skill]);
+  if (!drill) return null;
+  return (
+    <Felt style={styles.visual}>
+      <TableDiagram diagram={drill.diagram} width={width} animate={false} landscape />
+      {caption && <Text style={styles.visualCaption}>{caption}</Text>}
+    </Felt>
+  );
+}
 
 export default function RatingTestScreen() {
   const db = useSQLiteContext();
@@ -101,6 +118,7 @@ export default function RatingTestScreen() {
         canUndo={attempts.length > 0}
         onResult={(r) => onResult(skill, r)}
         onUndo={onUndo}
+        visual={<TestLayout skill={skill} width={300} caption={SKILL_BRIEFS[skill].short.toUpperCase()} />}
       />
     );
   }
@@ -130,6 +148,7 @@ export default function RatingTestScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.title}>{brief.name}</Text>
         <Text style={styles.subtitle}>{brief.short} · 10 shots</Text>
+        <TestLayout skill={skill} width={320} />
         <View style={styles.card}>
           {brief.setup.map((line) => (
             <Text key={line} style={styles.line}>
@@ -177,4 +196,6 @@ const styles = StyleSheet.create({
   footer: { gap: space.md, paddingBottom: space.md },
   undo: { alignSelf: 'center' },
   error: { color: colors.outText, fontSize: type.body, textAlign: 'center' },
+  visual: { borderRadius: radius.md, padding: space.md, alignItems: 'center', gap: space.xs },
+  visualCaption: { color: colors.text, fontSize: 14, fontWeight: '900', letterSpacing: 1, marginTop: space.xs },
 });

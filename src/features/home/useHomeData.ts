@@ -16,7 +16,7 @@ import {
 } from '@/core/progression';
 import { retestStatus, type RetestStatus } from '@/core/retest';
 import { buildHallPlan, skillsByWeakness, type PlanSlot } from '@/core/sessionPlan';
-import { tierRank } from '@/core/tiers';
+import { bestTierOf } from '@/core/rewards';
 import { localDay } from '@/core/time';
 import { SKILLS, type Skill, type TierId } from '@/core/types';
 import { consecutiveWeeks, weekStatus, type WeekStatus } from '@/core/weekly';
@@ -81,7 +81,7 @@ async function load(db: SQLiteDatabase): Promise<HomeData> {
   const today = todayLocal();
   const tableDays = [...new Set(logs.map((l) => l.localDay))];
   const weakest = rating ? skillsByWeakness(rating.skills, drillsForRank(rating.tier), last)[0]! : null;
-  const bestTier = history.reduce<TierId | null>((m, r) => (m === null || tierRank(r.tier) > tierRank(m) ? r.tier : m), null);
+  const bestTier = bestTierOf(history.map((r) => r.tier));
   const t = totals(logs, DRILL_DEFS, today);
   const programDef = programMeta ? PROGRAMS.find((p) => p.id === programMeta.id) : undefined;
 

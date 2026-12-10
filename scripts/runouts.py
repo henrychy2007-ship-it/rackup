@@ -1,12 +1,16 @@
 from drillgeo import *
 
+# Paths keep this far from other balls: a real kiss needs 2R, and the app draws balls a little
+# larger than scale, so leave visible daylight between a path and any ball it passes.
+CLEAR = 2 * R + 0.07
+
 POCKETS = [(0, 0), (4, 0), (0, 4), (4, 4), (0, 8), (4, 8)]
 SPINS = ['stun', 'none', 'topspin', 'backspin', 'stop']
 DISTS = [x / 4 for x in range(2, 21)]
 
 
 def hits(path, others):
-    return any(seg_dist(o, a, b) < 2 * R + 0.02 for o in others for a, b in zip(path, path[1:]))
+    return any(seg_dist(o, a, b) < CLEAR for o in others for a, b in zip(path, path[1:]))
 
 
 def scratch(path):
@@ -40,7 +44,7 @@ def plan(balls, cue, order, prefer=(12, 35)):
             a = math.radians(ang)
             d = (o[0] * math.cos(a) - o[1] * math.sin(a), o[0] * math.sin(a) + o[1] * math.cos(a))
             c = sub(g, mul(d, 1.4))
-            if LO_X < c[0] < HI_X and LO_Y < c[1] < HI_Y and not any(seg_dist(pos[m], c, g) < 2 * R for m in pos if m != n0):
+            if LO_X < c[0] < HI_X and LO_Y < c[1] < HI_Y and not any(seg_dist(pos[m], c, g) < CLEAR for m in pos if m != n0):
                 cue = c
                 break
     for k, (n, pocket) in enumerate(order):
@@ -65,8 +69,8 @@ def plan(balls, cue, order, prefer=(12, 35)):
                     if nxt > 55: continue
                     # cue ball must also see the next ball (no blocker between)
                     g = ghost(pos[nn], np_)
-                    if any(seg_dist(o, rest, g) < 2 * R for m, o in pos.items() if m in left and m != nn): continue
-                    if any(seg_dist(o, pos[nn], into(np_)) < 2 * R for m, o in pos.items() if m in left and m != nn): continue
+                    if any(seg_dist(o, rest, g) < CLEAR for m, o in pos.items() if m in left and m != nn): continue
+                    if any(seg_dist(o, pos[nn], into(np_)) < CLEAR for m, o in pos.items() if m in left and m != nn): continue
                     lo, hi = prefer
                     pen = 0 if lo <= nxt <= hi else min(abs(nxt - lo), abs(nxt - hi))
                     dist_next = math.hypot(*sub(rest, pos[nn]))

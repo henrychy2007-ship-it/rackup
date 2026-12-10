@@ -2,7 +2,7 @@ import raw from '../../content/drills.v1.json';
 import { validateLibrary } from '../drills';
 import { achievements, drillBests, levelFor, sessionXp, skillForm, stars, totals, weeklyQuests, type SessionLog } from '../progression';
 import { PROGRAMS, programStatus, recommendedProgram } from '../programs';
-import { CLOTHS, nextReward, packUnlocked, rewardsBetween, TITLES } from '../rewards';
+import { bestTierOf, CLOTHS, nextReward, packUnlocked, rewardsBetween, TITLES } from '../rewards';
 
 const lib = validateLibrary(raw);
 const defs = new Map(lib.drills.map((d) => [d.id, d]));
@@ -105,5 +105,15 @@ describe('rewards', () => {
     expect(nextReward(25)).toBeNull();
     expect(CLOTHS[0]!.level).toBe(1);
     expect(TITLES[0]!.level).toBe(1);
+  });
+});
+
+describe('rewards after a high first rating', () => {
+  it('skips drill packs the rank already opened', () => {
+    expect(bestTierOf(['silver', 'platinum', 'gold'])).toBe('platinum');
+    expect(nextReward(2, 'platinum')).toMatchObject({ kind: 'cloth', level: 3 });
+    expect(rewardsBetween(2, 3, 'platinum').map((r) => r.kind)).toEqual(['cloth']);
+    expect(rewardsBetween(2, 3, null).map((r) => r.kind).sort()).toEqual(['cloth', 'pack']);
+    expect(nextReward(14, 'diamond')).toMatchObject({ kind: 'cloth', level: 15 });
   });
 });

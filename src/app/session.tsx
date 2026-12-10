@@ -11,11 +11,11 @@ import { canUse } from '@/core/entitlements';
 import { PROGRAMS, programStatus } from '@/core/programs';
 import { levelFor, sessionXp, stars } from '@/core/progression';
 import { outcome, recordResult, type Challenge } from '@/core/challenge';
-import { rewardLabel, rewardsBetween } from '@/core/rewards';
+import { bestTierOf, rewardLabel, rewardsBetween } from '@/core/rewards';
 import { tierLabel } from '@/core/tiers';
 import { retestStatus } from '@/core/retest';
 import { buildHallPlan, type PlanSlot } from '@/core/sessionPlan';
-import type { AttemptResult } from '@/core/types';
+import type { AttemptResult, TierId } from '@/core/types';
 import { loadSessionLogs } from '@/db/logs';
 import {
   addDrillAttempt,
@@ -27,7 +27,7 @@ import {
   type ActiveHall,
   type DrillAttempt,
 } from '@/db/practice';
-import { getLatestRating, removeLastAttempt, type StoredRating } from '@/db/ratingTests';
+import { getLatestRating, listRatings, removeLastAttempt, type StoredRating } from '@/db/ratingTests';
 import { track } from '@/features/analytics/track';
 import { CoachDeck } from '@/features/coach/CoachDeck';
 import { TableDiagram } from '@/features/drills/TableDiagram';
@@ -46,6 +46,7 @@ type Phase = 'loading' | 'brief' | 'log' | 'saving' | 'done';
 
 interface Summary {
   rating: StoredRating;
+  bestTier: TierId | null;
   sinceTest: number;
   xpGained: number;
   levelBefore: number;
@@ -172,6 +173,7 @@ export default function SessionScreen() {
         duel,
         me,
         rating,
+        bestTier: bestTierOf((await listRatings(db)).map((r) => r.tier)),
         sinceTest: await countHallSessionsSince(db, rating.createdAt),
         xpGained,
         levelBefore: levelFor(xpBefore).level,
@@ -260,7 +262,7 @@ export default function SessionScreen() {
             <Text style={[styles.levelText, tabular]}>
               Level {summary.level.level} · {summary.level.into}/{summary.level.needed} XP
             </Text>
-            {rewardsBetween(summary.levelBefore, summary.level.level).map((r) => (
+            {rewardsBetween(summary.levelBefore, summary.level.level, summary.bestTier).map((r) => (
               <Pressable key={`${r.kind}${r.level}`} onPress={() => router.push('/locker')} style={styles.unlock} accessibilityRole="button">
                 <Text style={styles.unlockKicker}>UNLOCKED</Text>
                 <Text style={styles.unlockText}>{rewardLabel(r, tierLabel)}</Text>

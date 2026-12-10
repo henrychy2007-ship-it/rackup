@@ -111,6 +111,10 @@ def circle_at_end(id_, cue, ball, pocket, spin, dist, r=0.5):
 def runout(id_, name, tier, goal, hook, cover):
     v = RUNOUTS[id_]
     steps, _ = plan(v['balls'], v['cue'], v['order'])
+    # Number the balls in the order they are played, so the drawing reads 1, 2, 3...
+    relabel = {s['ball']: i + 1 for i, s in enumerate(steps)}
+    v = dict(v, balls={relabel[n]: p for n, p in v['balls'].items()})
+    steps = [dict(s, ball=relabel[s['ball']]) for s in steps]
     balls = [dict(n=n, at=list(p)) for n, p in sorted(v['balls'].items())]
     n = len(balls)
     first = steps[0]

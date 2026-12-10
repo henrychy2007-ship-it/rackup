@@ -49,7 +49,7 @@ export default function Profile() {
           <View style={styles.stats}>
             <Stat value={totals.shots.toLocaleString()} label="Shots" />
             <Stat value={totals.sessions} label="Sessions" />
-            <Stat value={totals.tableDays} label="Table days" />
+            <Stat value={totals.tableDays} label="Days" />
             <Stat value={totals.tests} label="Tests" />
           </View>
         </Felt>

@@ -1,7 +1,7 @@
 import { Easing, interpolate } from 'remotion';
 
 import { add, lerp, POCKETS, R, scale, sub, unit, type Pt } from './geo';
-import type { BallId, Step } from './types';
+import type { BallId, Sfx, Step } from './types';
 
 export type BallState = { p: Pt; scale: number; opacity: number };
 
@@ -51,4 +51,21 @@ export function cueAt(step: Step, t: number): { tip: Pt; butt: Pt; opacity: numb
   if (opacity <= 0) return null;
   const tip = add(start, scale(dir, -(R + gap)));
   return { tip, butt: add(tip, scale(dir, -4.6)), opacity };
+}
+
+/** Sounds implied by the step's motion: cue strike, ball-on-ball contact, pocket drop, plus any explicit extras. */
+export function sfxEvents(step: Step): { kind: Sfx; at: number; volume: number }[] {
+  const ev: { kind: Sfx; at: number; volume: number }[] = [];
+  if (step.cue?.strikeAt !== undefined) ev.push({ kind: 'cue', at: step.cue.strikeAt, volume: 0.8 });
+  const hit = new Set<number>();
+  for (const m of step.moves ?? []) {
+    // A non-cue ball starting to move means something just hit it.
+    if (m.ball !== 'cue' && !hit.has(m.at)) {
+      hit.add(m.at);
+      ev.push({ kind: 'clack', at: m.at, volume: 0.9 });
+    }
+    if (m.pocket) ev.push({ kind: 'pocket', at: m.at + m.dur * 0.88, volume: 0.9 });
+  }
+  for (const s of step.sfx ?? []) ev.push({ ...s, volume: s.kind === 'rail' ? 0.7 : 0.85 });
+  return ev;
 }

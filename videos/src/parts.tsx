@@ -29,17 +29,14 @@ export const RackMark: React.FC<{ size: number }> = ({ size }) => {
   );
 };
 
-export const Progress: React.FC<{ steps: Step[]; fps: number }> = ({ steps, fps }) => {
+export const Progress: React.FC<{ spans: (readonly [number, number])[] }> = ({ spans }) => {
   const frame = useCurrentFrame();
-  let start = 0;
   return (
     <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-      {steps.map((s, i) => {
-        const len = s.seconds * fps;
-        const k = Math.min(1, Math.max(0, (frame - start) / len));
-        start += len;
+      {spans.map(([from, len], i) => {
+        const k = Math.min(1, Math.max(0, (frame - from) / len));
         return (
-          <div key={i} style={{ flex: s.seconds, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
+          <div key={i} style={{ flex: len, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
             <div style={{ width: `${k * 100}%`, height: '100%', background: c.felt }} />
           </div>
         );

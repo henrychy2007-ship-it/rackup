@@ -1,19 +1,39 @@
 import React from 'react';
-import { AbsoluteFill, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Html5Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont } from '@remotion/fonts';
 
 import { Caption, ContactCard, Progress, RackMark, ResultCard, StepPill, TierChip, Wordmark } from './parts';
 import { TABLE_H, TABLE_W, TableBase, TableScene } from './Table';
 import { c, font, tierMetal, type Tier } from './theme';
+import { sfxEvents } from './sim';
 import type { Step, Tip } from './types';
+import { voiceFor } from './voice';
 
 loadFont({ family: 'Anton', url: staticFile('fonts/Anton.woff2') });
 loadFont({ family: 'Inter', url: staticFile('fonts/Inter-600.woff2'), weight: '600' });
 loadFont({ family: 'Inter', url: staticFile('fonts/Inter-800.woff2'), weight: '800' });
 
+const VOICE_IN = 0.15;
+const VOICE_TAIL = 0.45;
+
+/** Frame layout: each step lasts its `seconds`, stretched if its voiceover runs longer. */
+function timeline(tip: Tip, fps: number) {
+  const voice = voiceFor(tip);
+  const fit = (seconds: number, v: number | null | undefined) => Math.round(Math.max(seconds, v ? VOICE_IN + v + VOICE_TAIL : 0) * fps);
+  let from = 0;
+  const steps = tip.steps.map((step, i) => {
+    const dur = fit(step.seconds, voice[i]);
+    const slot = { step, from, dur, voice: voice[i] ? `voice/${tip.id}/${i}.wav` : null };
+    from += dur;
+    return slot;
+  });
+  const endVoice = voice[tip.steps.length];
+  const end = { from, dur: fit(tip.endCard.seconds, endVoice), voice: endVoice ? `voice/${tip.id}/${tip.steps.length}.wav` : null };
+  return { steps, end, total: end.from + end.dur };
+}
+
 /** Total length in frames, used by Root to size each composition. */
-export const tipFrames = (tip: Tip, fps: number) =>
-  Math.round((tip.steps.reduce((s, st) => s + st.seconds, 0) + tip.endCard.seconds) * fps);
+export const tipFrames = (tip: Tip, fps: number) => timeline(tip, fps).total;
 
 const TABLE_TOP = 540;
 const INTRO = 12;
@@ -105,23 +125,32 @@ export const TipVideo: React.FC<{ tip: Tip }> = ({ tip }) => {
   const frame = useCurrentFrame();
   // Frame 0 is the thumbnail and the scroll-stopper, so the first step starts already faded in.
   const titleIn = spring({ frame: frame + INTRO, fps, config: { damping: 13, stiffness: 150 } });
-  let from = 0;
-  const steps = tip.steps.map((step, i) => {
-    const dur = Math.round(step.seconds * fps);
+  const tl = timeline(tip, fps);
+  const steps = tl.steps.map(({ step, from, dur, voice }, i) => {
     const lead = i === 0 ? INTRO : 0;
-    const seq = (
-      <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
-        <StepLayer step={step} />
-      </Sequence>
+    return (
+      <React.Fragment key={i}>
+        <Sequence from={from - lead} durationInFrames={dur + lead} layout="none">
+          <StepLayer step={step} />
+          {sfxEvents(step).map((e, j) => (
+            <Sequence key={j} from={Math.round(e.at * fps)} layout="none">
+              <Html5Audio src={staticFile(`sfx/${e.kind}.wav`)} volume={e.volume} />
+            </Sequence>
+          ))}
+        </Sequence>
+        {voice && (
+          <Sequence from={from + Math.round(VOICE_IN * fps * (i === 0 ? 0.3 : 1))} layout="none">
+            <Html5Audio src={staticFile(voice)} />
+          </Sequence>
+        )}
+      </React.Fragment>
     );
-    from += dur;
-    return seq;
   });
 
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c.bg} 0%, ${c.bgDeep} 100%)`, color: c.text }}>
       <div style={{ position: 'absolute', top: 160, left: 48, right: 48 }}>
-        <Progress steps={tip.steps} fps={fps} />
+        <Progress spans={tl.steps.map((s) => [s.from, s.dur] as const)} />
       </div>
       <div style={{ position: 'absolute', top: 210, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14 }}>
         <RackMark size={46} />
@@ -140,8 +169,13 @@ export const TipVideo: React.FC<{ tip: Tip }> = ({ tip }) => {
         <TableBase />
       </div>
       {steps}
-      <Sequence from={from} layout="none">
+      <Sequence from={tl.end.from} layout="none">
         <EndCard tip={tip} />
+        {tl.end.voice && (
+          <Sequence from={Math.round(VOICE_IN * fps)} layout="none">
+            <Html5Audio src={staticFile(tl.end.voice)} />
+          </Sequence>
+        )}
       </Sequence>
     </AbsoluteFill>
   );

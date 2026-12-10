@@ -140,9 +140,9 @@ export const TableScene: React.FC<{ step: Step; t: number }> = ({ step, t }) => 
         const col = toneColor(g.tone ?? 'neutral');
         return (
           <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
-            <circle r={R * S} fill="rgba(255,255,255,0.08)" stroke={col} strokeWidth={4} strokeDasharray="8 6" />
+            <circle r={R * S * (g.label ? 1.6 : 1)} fill="rgba(0,0,0,0.25)" stroke={col} strokeWidth={4} strokeDasharray="8 6" />
             {g.label && (
-              <text y={R * S * 0.38} textAnchor="middle" fontFamily={font.display} fontSize={R * S * 1.05} fill={col}>
+              <text y={R * S * 0.6} textAnchor="middle" fontFamily={font.display} fontSize={R * S * 1.7} fill={col}>
                 {g.label}
               </text>
             )}

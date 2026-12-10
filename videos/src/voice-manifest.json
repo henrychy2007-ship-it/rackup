@@ -1,61 +1,61 @@
 {
   "stop-shot": {
     "voice": "am_michael",
-    "speed": 1.08,
+    "speed": 1.12,
     "lines": [
       {
         "text": "Straight shot, and your cue ball follows it in?",
-        "seconds": 3.28
+        "seconds": 3.2
       },
       {
         "text": "Cue ball, object ball, pocket: one straight line.",
-        "seconds": 4.1
+        "seconds": 3.95
       },
       {
         "text": "Hit center, or a hair below. No top spin.",
-        "seconds": 3.75
+        "seconds": 3.55
       },
       {
         "text": "Smooth, firm stroke. The cue ball stops dead.",
-        "seconds": 3.75
+        "seconds": 3.65
       },
       {
         "text": "Pot 5 in a row from each spot, then move back.",
-        "seconds": 3.9
+        "seconds": 3.88
       },
       {
-        "text": "TRAIN WITH RACKUP. JOIN THE WAITLIST.",
-        "seconds": 3.05
+        "text": "Train with RackUp. Waitlist link in bio.",
+        "seconds": 3.55
       }
     ]
   },
   "90-30-rule": {
     "voice": "am_michael",
-    "speed": 1.08,
+    "speed": 1.12,
     "lines": [
       {
-        "text": "Clean cut shot. And the cue ball runs straight into the corner. You could have called that before you shot.",
-        "seconds": 6.75
+        "text": "Clean cut, and the cue ball scratches in the corner. You could have called it.",
+        "seconds": 4.7
       },
       {
-        "text": "Stun it, no spin when it hits, and the cue ball leaves at exactly ninety degrees. Down the tangent line. That was your scratch.",
-        "seconds": 8.57
+        "text": "Stun it, no spin at contact, and the cue ball leaves at ninety degrees, down the tangent line.",
+        "seconds": 6.73
       },
       {
-        "text": "Hit it with follow and the cue ball bends forward, to about thirty degrees off your aim line. Same shot, no scratch.",
-        "seconds": 8.05
+        "text": "With follow, it bends forward, about thirty degrees off your aim line. No scratch.",
+        "seconds": 5.83
       },
       {
-        "text": "Add draw, and it bends back past ninety. The more draw, the more it bends.",
-        "seconds": 5.08
+        "text": "With draw, it bends back past ninety. More draw, more bend.",
+        "seconds": 4.43
       },
       {
-        "text": "Drill. Set this shot up. Call stun, follow, or draw, and point to where the cue ball will stop. Then shoot. Ten shots. Count your right calls.",
-        "seconds": 10
+        "text": "Drill: call stun, follow, or draw, and point where it stops. Then shoot.",
+        "seconds": 4.93
       },
       {
-        "text": "Get drills like this for your level in RackUp. Join the waitlist, link in bio.",
-        "seconds": 5.85
+        "text": "Get drills for your level in RackUp. Waitlist link in bio.",
+        "seconds": 4.53
       }
     ]
   }

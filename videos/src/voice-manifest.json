@@ -1,61 +1,53 @@
 {
   "stop-shot": {
     "voice": "am_michael",
-    "speed": 1.3,
+    "speed": 1.15,
     "lines": [
       {
-        "text": "Straight shot and your cue ball follows it right in?",
-        "seconds": 2.32
+        "text": "Stop scratching on straight shots. Your cue ball’s rolling when it should be sliding.",
+        "seconds": 4.42
       },
       {
         "text": "Line up the cue ball, the object ball and the pocket in one straight line.",
-        "seconds": 3.59
+        "seconds": 4.14
       },
       {
-        "text": "Hit center or just a hair below. No top spin.",
-        "seconds": 2.64
+        "text": "Hit center or a hair below. No top spin.",
+        "seconds": 2.62
       },
       {
-        "text": "Smooth firm stroke and the cue ball stops dead.",
-        "seconds": 2.42
+        "text": "Smooth, firm stroke, and the cue ball stops dead.",
+        "seconds": 2.85
       },
       {
         "text": "Now pot five in a row from each spot and keep moving back.",
-        "seconds": 3.18
-      },
-      {
-        "text": "Train with RackUp. Waitlist link in bio.",
-        "seconds": 2.33
+        "seconds": 3.47
       }
     ]
   },
   "90-30-rule": {
     "voice": "am_michael",
-    "speed": 1.3,
+    "speed": 1.15,
     "lines": [
       {
-        "text": "Clean cut shot and the cue ball scratches in the corner. You could have called that.",
-        "seconds": 3.68
+        "text": "Your cue ball keeps scratching on cut shots. It’s not bad luck.",
+        "seconds": 3.73
       },
       {
         "text": "Hit it with stun and the cue ball leaves at ninety degrees, right down the tangent line.",
-        "seconds": 4.39
+        "seconds": 4.97
       },
       {
-        "text": "Use follow and it bends forward about thirty degrees off your aim line. No scratch.",
-        "seconds": 4.38
+        "text": "Use follow and it bends forward, about thirty degrees off your aim line. No scratch.",
+        "seconds": 5.12
       },
       {
-        "text": "Use draw and it bends back past ninety. More draw means more bend.",
-        "seconds": 3.75
+        "text": "Use draw and it bends back past ninety. More draw, more bend.",
+        "seconds": 3.86
       },
       {
-        "text": "So here’s the drill. Call stun, follow or draw, point where it stops, then shoot.",
-        "seconds": 4.13
-      },
-      {
-        "text": "Get drills for your level in RackUp. Waitlist link in bio.",
-        "seconds": 3.12
+        "text": "Drill time. Call stun, follow or draw, point where it’ll stop, then shoot.",
+        "seconds": 4.06
       }
     ]
   }

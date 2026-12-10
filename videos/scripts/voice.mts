@@ -14,7 +14,7 @@ import { tips } from '../src/tips';
 import { voiceLines, type VoiceManifest } from '../src/voice';
 
 const VOICE = process.env.VOICE ?? 'am_michael';
-const SPEED = Number(process.env.VOICE_SPEED ?? 1.08);
+const SPEED = Number(process.env.VOICE_SPEED ?? 1.12);
 const root = join(import.meta.dirname, '..');
 const manifestPath = join(root, 'src/voice-manifest.json');
 const manifest: VoiceManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};

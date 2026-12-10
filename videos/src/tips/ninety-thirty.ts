@@ -44,7 +44,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'THE PROBLEM',
       caption: 'Clean cut… and the cue ball *scratches in the corner*.',
-      voice: 'Clean cut shot. And the cue ball runs straight into the corner. You could have called that before you shot.',
+      voice: 'Clean cut, and the cue ball scratches in the corner. You could have called it.',
       seconds: 3.6,
       balls: { cue: cb, '1': ob },
       cue: s0.cue,
@@ -55,7 +55,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'STUN = 90°',
       caption: 'No spin at contact: the cue ball leaves at *90°*, down the *tangent line*.',
-      voice: 'Stun it, no spin when it hits, and the cue ball leaves at exactly ninety degrees. Down the tangent line. That was your scratch.',
+      voice: 'Stun it, no spin at contact, and the cue ball leaves at ninety degrees, down the tangent line.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s1.cue,
@@ -71,7 +71,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'FOLLOW ≈ 30°',
       caption: 'Follow bends it *forward*, to about *30°* off your aim line.',
-      voice: 'Hit it with follow and the cue ball bends forward, to about thirty degrees off your aim line. Same shot, no scratch.',
+      voice: 'With follow, it bends forward, about thirty degrees off your aim line. No scratch.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s2.cue,
@@ -91,7 +91,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRAW > 90°',
       caption: 'Draw bends it *back past 90°*. More draw, more bend.',
-      voice: 'Add draw, and it bends back past ninety. The more draw, the more it bends.',
+      voice: 'With draw, it bends back past ninety. More draw, more bend.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s3.cue,
@@ -108,7 +108,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRILL',
       caption: '*Call it*: stun, follow or draw. *Point* where it stops. Then shoot.',
-      voice: 'Drill. Set this shot up. Call stun, follow, or draw, and point to where the cue ball will stop. Then shoot. Ten shots. Count your right calls.',
+      voice: 'Drill: call stun, follow, or draw, and point where it stops. Then shoot.',
       seconds: 5.5,
       balls: { cue: cb, '1': ob },
       cue: { toward: contact },
@@ -126,7 +126,7 @@ export const ninetyThirty: Tip = {
     sub: 'Drills for your level, Bronze to Master.\nNew tip every day. Link in bio.',
     cta: 'JOIN THE WAITLIST',
     seconds: 4,
-    voice: 'Get drills like this for your level in RackUp. Join the waitlist, link in bio.',
+    voice: 'Get drills for your level in RackUp. Waitlist link in bio.',
   },
 };
 

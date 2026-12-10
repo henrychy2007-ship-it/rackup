@@ -84,5 +84,6 @@ export const stopShot: Tip = {
     sub: '36 drills from Bronze to Master.\nNew tip every day. Link in bio.',
     cta: 'JOIN THE WAITLIST',
     seconds: 4,
+    voice: 'Train with RackUp. Waitlist link in bio.',
   },
 };

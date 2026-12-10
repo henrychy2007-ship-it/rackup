@@ -29,7 +29,13 @@ ffmpeg -i out/stop-shot.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 1
 2. Positions are in **diamonds**: x 0–8 along the length, y 0–4 across, pockets at the corners and (4,0)/(4,4). Use `along`, `ghostBall` and `POCKETS` from `src/geo.ts` rather than hand-computing contact points.
 3. Each step is a self-contained scene: starting `balls`, optional `cue` (aims, and strikes at `strikeAt`), `moves` (`slide` = stun, `roll` = decelerating; `pocket` sinks the ball), `guides`, `ghosts`, `labels`, a `contact` dot on the cue-ball face, and a `result` card. Times are seconds from the step start. Wrap caption words in `*asterisks*` to highlight them.
 
-Keep it to 4–6 steps and ~25s; frame 0 is the thumbnail, so step 1 should show the problem.
+Rules from the growth plan, baked into the template:
+
+- **Hook on frame 1.** `hook` (4–7 words, the phrase people search) shows big during step 1, and step 1's line is spoken from 0.0s. Step 1 should show the mistake happening.
+- **20–30s, 60–80 spoken words.** The voice drives the pace; each step lasts its line plus a short breath, never less than its animation.
+- **1.5s end card** that crossfades back into frame 1, so the Reel loops. `inlineCta` replaces the kicker during the last step.
+- **Text stays out of the app's button zones** (bottom 20%, right 15%). Captions light up in time with the voice.
+- Export the cover with `npm run still -- <id> out/<id>-cover.png --frame=0`.
 
 ## Licensing
 

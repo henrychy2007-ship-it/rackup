@@ -61,7 +61,7 @@ export const StepPill: React.FC<{ text: string }> = ({ text }) => {
         border: `3px solid ${c.gold}`,
         color: c.gold,
         fontFamily: font.display,
-        fontSize: 44,
+        fontSize: 40,
         letterSpacing: 2,
       }}
     >
@@ -71,7 +71,7 @@ export const StepPill: React.FC<{ text: string }> = ({ text }) => {
 };
 
 /** Caption with *highlighted* words, revealed word by word. */
-export const Caption: React.FC<{ text: string }> = ({ text }) => {
+export const Caption: React.FC<{ text: string; revealSec: number }> = ({ text, revealSec }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const words: { w: string; hi: boolean }[] = [];
@@ -84,6 +84,14 @@ export const Caption: React.FC<{ text: string }> = ({ text }) => {
     if (closes) hi = false;
   }
   const enter = spring({ frame, fps, config: { damping: 16 } });
+  // Light each word as the voice reaches it (approximated by character position).
+  const total = words.reduce((n, w) => n + w.w.length + 1, 0);
+  let chars = 0;
+  const startAt = words.map((w) => {
+    const at = 2 + (chars / total) * revealSec * fps;
+    chars += w.w.length + 1;
+    return at;
+  });
   return (
     <div
       style={{
@@ -91,22 +99,22 @@ export const Caption: React.FC<{ text: string }> = ({ text }) => {
         opacity: enter,
         background: 'rgba(5,6,8,0.92)',
         border: `3px solid ${c.gold}`,
-        borderRadius: 28,
-        padding: '34px 40px',
-        minHeight: 200,
+        borderRadius: 26,
+        padding: '24px 30px',
+        minHeight: 150,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center',
         fontFamily: font.body,
         fontWeight: 800,
-        fontSize: 58,
-        lineHeight: 1.22,
+        fontSize: 50,
+        lineHeight: 1.2,
       }}
     >
       <div>
         {words.map(({ w, hi: h }, i) => {
-          const on = interpolate(frame, [4 + i * 3.2, 8 + i * 3.2], [0, 1], clamp);
+          const on = interpolate(frame, [startAt[i]!, startAt[i]! + 3], [0, 1], clamp);
           return (
             <span key={i} style={{ color: h ? c.gold : c.text, opacity: 0.28 + 0.72 * on }}>
               {w}{' '}
@@ -127,15 +135,15 @@ const panel: React.CSSProperties = {
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 12,
-  padding: 18,
+  gap: 8,
+  padding: 12,
 };
 
 /** Cue ball face with the tip contact point. */
 export const ContactCard: React.FC<{ contact: NonNullable<Step['contact']> }> = ({ contact }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const D = 176;
+  const D = 132;
   const from = contact.from ?? { x: contact.x, y: contact.y };
   const k = interpolate(frame, [0.4 * fps, 1.2 * fps], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const x = from.x + (contact.x - from.x) * k;
@@ -145,7 +153,7 @@ export const ContactCard: React.FC<{ contact: NonNullable<Step['contact']> }> = 
   const inR = D / 2 - 26;
   return (
     <div style={panel}>
-      <div style={{ fontFamily: font.display, fontSize: 34, color: c.muted, letterSpacing: 2 }}>WHERE TO HIT</div>
+      <div style={{ fontFamily: font.display, fontSize: 28, color: c.muted, letterSpacing: 2 }}>WHERE TO HIT</div>
       <svg width={D} height={D}>
         <defs>
           <radialGradient id="cb" cx="38%" cy="32%" r="75%">
@@ -157,10 +165,10 @@ export const ContactCard: React.FC<{ contact: NonNullable<Step['contact']> }> = 
         <circle cx={D / 2} cy={D / 2} r={D / 2 - 4} fill="url(#cb)" />
         <line x1={D / 2} y1={14} x2={D / 2} y2={D - 14} stroke="rgba(0,0,0,0.22)" strokeWidth={3} strokeDasharray="6 6" />
         <line x1={14} y1={D / 2} x2={D - 14} y2={D / 2} stroke="rgba(0,0,0,0.22)" strokeWidth={3} strokeDasharray="6 6" />
-        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={24 * pulse} fill={col} opacity={0.25} />
-        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={16} fill={col} stroke="#0B0C0E" strokeWidth={3} />
+        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={20 * pulse} fill={col} opacity={0.25} />
+        <circle cx={D / 2 + x * inR} cy={D / 2 - y * inR} r={13} fill={col} stroke="#0B0C0E" strokeWidth={3} />
       </svg>
-      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 34, color: col, textAlign: 'center' }}>{contact.note}</div>
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 28, color: col, textAlign: 'center' }}>{contact.note}</div>
     </div>
   );
 };
@@ -175,15 +183,15 @@ export const ResultCard: React.FC<{ result: NonNullable<Step['result']> }> = ({ 
     <div style={{ ...panel, opacity: Math.min(1, k * 1.5), transform: `scale(${0.7 + 0.3 * k})`, borderColor: k > 0.05 ? col : c.border }}>
       <div
         style={{
-          width: 120, height: 120, borderRadius: 60, background: col, color: '#0B0C0E',
+          width: 86, height: 86, borderRadius: 43, background: col, color: '#0B0C0E',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: font.body, fontWeight: 900, fontSize: 74,
+          fontFamily: font.body, fontWeight: 900, fontSize: 54,
         }}
       >
         {icon}
       </div>
-      <div style={{ fontFamily: font.display, fontSize: 58, color: col, letterSpacing: 1, textAlign: 'center', lineHeight: 1 }}>{result.title}</div>
-      {result.sub && <div style={{ fontFamily: font.body, fontWeight: 600, fontSize: 30, color: c.muted, textAlign: 'center' }}>{result.sub}</div>}
+      <div style={{ fontFamily: font.display, fontSize: 48, color: col, letterSpacing: 1, textAlign: 'center', lineHeight: 1 }}>{result.title}</div>
+      {result.sub && <div style={{ fontFamily: font.body, fontWeight: 600, fontSize: 26, color: c.muted, textAlign: 'center' }}>{result.sub}</div>}
     </div>
   );
 };

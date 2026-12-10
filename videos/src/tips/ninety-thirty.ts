@@ -39,12 +39,14 @@ export const ninetyThirty: Tip = {
   id: '90-30-rule',
   title: 'THE 90/30 RULE',
   kicker: 'RACKUP TIPS · GOLD',
+  hook: 'SCRATCHING ON CUT SHOTS?',
+  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
   tier: 'gold',
   steps: [
     {
       label: 'THE PROBLEM',
-      caption: 'Clean cut… and the cue ball *scratches in the corner*.',
-      voice: 'Clean cut shot and the cue ball scratches in the corner. You could have called that.',
+      caption: 'Your cue ball keeps *scratching on cut shots*. It’s not bad luck.',
+      voice: 'Your cue ball keeps scratching on cut shots. It’s not bad luck.',
       seconds: 3.6,
       balls: { cue: cb, '1': ob },
       cue: s0.cue,
@@ -71,7 +73,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'FOLLOW ≈ 30°',
       caption: 'Follow bends it *forward*, to about *30°* off your aim line.',
-      voice: 'Use follow and it bends forward about thirty degrees off your aim line. No scratch.',
+      voice: 'Use follow and it bends forward, about thirty degrees off your aim line. No scratch.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s2.cue,
@@ -91,7 +93,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRAW > 90°',
       caption: 'Draw bends it *back past 90°*. More draw, more bend.',
-      voice: 'Use draw and it bends back past ninety. More draw means more bend.',
+      voice: 'Use draw and it bends back past ninety. More draw, more bend.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: s3.cue,
@@ -108,7 +110,7 @@ export const ninetyThirty: Tip = {
     {
       label: 'DRILL',
       caption: '*Call it*: stun, follow or draw. *Point* where it stops. Then shoot.',
-      voice: 'So here’s the drill. Call stun, follow or draw, point where it stops, then shoot.',
+      voice: 'Drill time. Call stun, follow or draw, point where it’ll stop, then shoot.',
       seconds: 5.5,
       balls: { cue: cb, '1': ob },
       cue: { toward: contact },
@@ -121,12 +123,6 @@ export const ninetyThirty: Tip = {
       result: { title: 'CALL IT', sub: '10 shots · score your calls', tone: 'gold', appearAt: 1.8 },
     },
   ],
-  endCard: {
-    headline: 'TRAIN WITH RACKUP',
-    sub: 'Drills for your level, Bronze to Master.\nNew tip every day. Link in bio.',
-    cta: 'JOIN THE WAITLIST',
-    seconds: 4,
-    voice: 'Get drills for your level in RackUp. Waitlist link in bio.',
-  },
+  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
 };
 

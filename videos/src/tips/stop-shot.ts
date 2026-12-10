@@ -10,12 +10,14 @@ export const stopShot: Tip = {
   id: 'stop-shot',
   title: 'THE STOP SHOT',
   kicker: 'RACKUP TIPS · BRONZE',
+  hook: 'STOP SCRATCHING ON STRAIGHT SHOTS',
+  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
   tier: 'bronze',
   steps: [
     {
       label: 'THE PROBLEM',
-      caption: 'Straight shot, and your *cue ball follows it in?*',
-      voice: 'Straight shot and your cue ball follows it right in?',
+      caption: 'Cue ball *following it in?* It’s *rolling*, not sliding.',
+      voice: 'Stop scratching on straight shots. Your cue ball’s rolling when it should be sliding.',
       seconds: 3.4,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob, strikeAt: 1.0 },
@@ -45,7 +47,7 @@ export const stopShot: Tip = {
     {
       label: 'STEP 2: CONTACT',
       caption: 'Hit *center*, or a hair *below*. No top spin.',
-      voice: 'Hit center or just a hair below. No top spin.',
+      voice: 'Hit center or a hair below. No top spin.',
       seconds: 4,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob },
@@ -56,7 +58,7 @@ export const stopShot: Tip = {
     {
       label: 'STEP 3: STROKE',
       caption: 'Smooth, *firm* stroke. The cue ball *stops dead*.',
-      voice: 'Smooth firm stroke and the cue ball stops dead.',
+      voice: 'Smooth, firm stroke, and the cue ball stops dead.',
       seconds: 5,
       balls: { cue: cb, '1': ob },
       cue: { toward: ob, strikeAt: 1.3 },
@@ -84,11 +86,5 @@ export const stopShot: Tip = {
       result: { title: '5 IN A ROW', sub: 'Cue ball can’t drift', tone: 'gold', appearAt: 1.7 },
     },
   ],
-  endCard: {
-    headline: 'TRAIN WITH RACKUP',
-    sub: '36 drills from Bronze to Master.\nNew tip every day. Link in bio.',
-    cta: 'JOIN THE WAITLIST',
-    seconds: 4,
-    voice: 'Train with RackUp. Waitlist link in bio.',
-  },
+  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
 };

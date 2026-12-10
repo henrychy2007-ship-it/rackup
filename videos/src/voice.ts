@@ -5,10 +5,10 @@ export type VoiceManifest = Record<string, { voice: string; speed: number; lines
 
 const plain = (s: string) => s.replace(/\*/g, '');
 
-/** One line per step, then the end card. */
+/** One line per step, then the end card's if it has one. */
 export const voiceLines = (tip: Tip): string[] => [
   ...tip.steps.map((s) => s.voice ?? plain(s.caption)),
-  tip.endCard.voice ?? `${plain(tip.endCard.headline)}. ${plain(tip.endCard.cta)}.`,
+  ...(tip.endCard.voice ? [tip.endCard.voice] : []),
 ];
 
 /** Seconds of generated voice per line, or null where the audio is missing or stale (text changed since generation). */

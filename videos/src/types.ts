@@ -48,7 +48,12 @@ export type Tip = {
   title: string;
   /** Small line above the title, e.g. "RACKUP TIPS · BRONZE". */
   kicker: string;
+  /** 4–7 word hook shown big on frame 1 during the first step. Use the words people search for. */
+  hook: string;
   tier: Tier;
   steps: Step[];
-  endCard: { headline: string; sub: string; cta: string; seconds: number; voice?: string };
+  /** Keep it ~1.5s: a long static card is where people swipe. Voice is optional (the last step can carry the CTA). */
+  endCard: { headline: string; cta: string; seconds: number; voice?: string };
+  /** Small line shown in place of the kicker during the last step. */
+  inlineCta?: string;
 };

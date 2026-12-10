@@ -72,8 +72,9 @@ const StepLayer: React.FC<{ step: Step; revealSec: number; isHook: boolean }> = 
         <TableScene step={step} t={frame / fps} />
       </FadeIn>
       <FadeIn style={{ left: 48, right: SAFE_RIGHT, top: PANEL_TOP, height: PANEL_H, display: 'flex', gap: 20 }}>
-        {step.contact && <ContactCard contact={step.contact} />}
+        {step.contact && !step.result2 && <ContactCard contact={step.contact} />}
         {step.result && <ResultCard result={step.result} />}
+        {step.result2 && <ResultCard result={step.result2} />}
       </FadeIn>
       <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: CAPTION_TOP }}>
         <Caption text={step.caption} revealSec={revealSec} />
@@ -153,9 +154,9 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
       {inHook ? (
         <div
           style={{
-            position: 'absolute', top: 222, left: 40, right: 40, height: 230,
+            position: 'absolute', top: 222, left: 70, right: 110, height: 230,
             display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-            fontFamily: font.display, fontSize: 104, lineHeight: 1.02, letterSpacing: 1, color: c.gold,
+            fontFamily: font.display, fontSize: 98, lineHeight: 1.02, letterSpacing: 1, color: c.gold,
           }}
         >
           {tip.hook}
@@ -163,8 +164,9 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
       ) : (
         <div
           style={{
-            position: 'absolute', top: 228, width: '100%', textAlign: 'center',
-            fontFamily: font.display, fontSize: 124, lineHeight: 1, letterSpacing: 2,
+            position: 'absolute', top: 228, height: 124, left: 0, right: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            // Anton runs ~0.47em per character; shrink long titles to stay inside the safe width.
+            fontFamily: font.display, fontSize: Math.min(124, 880 / (tip.title.length * 0.47)), lineHeight: 1, letterSpacing: 2,
             transform: `scale(${0.85 + 0.15 * titleIn})`, opacity: titleIn,
           }}
         >

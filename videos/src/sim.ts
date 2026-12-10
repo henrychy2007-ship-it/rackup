@@ -79,6 +79,9 @@ export function animEnd(step: Step): number {
     ...(step.ghosts ?? []).map((g) => (g.appearAt ?? 0) + 0.35),
     ...(step.labels ?? []).map((l) => l.appearAt + 0.3),
     step.result ? step.result.appearAt + 0.6 : 0,
+    step.result2 ? step.result2.appearAt + 0.6 : 0,
+    ...(step.zones ?? []).map((z) => (z.appearAt ?? 0) + 0.4),
+    step.hold ?? 0,
     step.cue?.strikeAt !== undefined ? step.cue.strikeAt + 0.9 : 0,
   ];
   return Math.max(...t);

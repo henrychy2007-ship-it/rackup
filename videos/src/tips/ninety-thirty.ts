@@ -1,34 +1,7 @@
-import { add, along, ghostBall, POCKETS, scale, sub, unit, type Pt } from '../geo';
+import { add, along, POCKETS, scale } from '../geo';
 import { curveMoves } from '../paths';
 import type { Tip } from '../types';
-
-// A roughly half-ball cut into the top corner pocket.
-const pocket = POCKETS.footTop;
-const ob: Pt = [6.2, 1.4];
-const cb: Pt = [3.2, 1.9];
-const contact = ghostBall(ob, pocket);
-
-const obDir = unit(sub(pocket, ob));
-const aimDir = unit(sub(contact, cb));
-// Tangent line: perpendicular to the object ball's path, on the side the cue ball is travelling.
-const tangent: Pt = [-obDir[1], obDir[0]];
-const tan = tangent[0] * aimDir[0] + tangent[1] * aimDir[1] > 0 ? tangent : scale(tangent, -1);
-const rot = (v: Pt, deg: number): Pt => {
-  const r = (deg * Math.PI) / 180;
-  return [v[0] * Math.cos(r) - v[1] * Math.sin(r), v[0] * Math.sin(r) + v[1] * Math.cos(r)];
-};
-// +y is down the screen, so rotating the aim line toward the tangent is a positive angle here.
-const followDir = rot(aimDir, 30);
-
-const stunEnd = add(contact, scale(tan, 2.35));
-const followEnd = add(contact, scale(followDir, 1.55));
-const drawEnd = add(add(contact, scale(tan, 0.9)), [-0.6, 1.0]);
-
-const shot = (strikeAt: number) => ({
-  cue: { toward: contact, strikeAt },
-  objectMove: { ball: '1' as const, to: pocket, pocket: 'footTop' as const, at: strikeAt + 0.3, dur: 0.75, ease: 'roll' as const },
-  cueToContact: { ball: 'cue' as const, to: contact, at: strikeAt, dur: 0.3 },
-});
+import { aimDir, cb, contact, drawEnd, followDir, followEnd, ob, pocket, shot, stunEnd, tan } from './shared/half-ball-cut';
 
 const s0 = shot(0.9);
 const s1 = shot(1.4);

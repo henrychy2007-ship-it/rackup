@@ -114,6 +114,25 @@ export const TableScene: React.FC<{ step: Step; t: number }> = ({ step, t }) => 
   const cue = cueAt(step, t);
   return (
     <svg width={TABLE_W} height={TABLE_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+      {step.zones?.map((z, i) => {
+        const at = z.appearAt ?? 0;
+        const k = interpolate(t, [at, at + 0.35], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+        if (k <= 0) return null;
+        const [x1, y1] = px(z.from);
+        const [x2, y2] = px(z.to);
+        const col = toneColor(z.tone ?? 'gold');
+        return (
+          <g key={`z${i}`} opacity={k}>
+            <rect x={Math.min(x1, x2)} y={Math.min(y1, y2)} width={Math.abs(x2 - x1)} height={Math.abs(y2 - y1)} rx={10}
+              fill={col} fillOpacity={0.18} stroke={col} strokeWidth={4} strokeDasharray="12 8" />
+            {z.label && (
+              <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 14} textAnchor="middle" fontFamily={font.display} fontSize={40} fill={col} opacity={0.9}>
+                {z.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
       {step.guides?.map((g, i) => {
         const at = g.at ?? 0.2;
         const k = interpolate(t, [at, at + 0.5], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });

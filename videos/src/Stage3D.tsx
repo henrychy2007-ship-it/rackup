@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate } from 'remotion';
 
-import { add, R, scale, sub, unit, type Pt } from './geo';
+import { add, POCKETS, R, scale, sub, unit, type Pt } from './geo';
 import { ballsAt, cueAt } from './sim';
 import { BALL_COLORS } from './Table';
 import { c, font } from './theme';
@@ -32,6 +32,123 @@ export function project(cam: Cam3, p: Pt, h = 0): { x: number; y: number; k: num
   const k = PERSP / (PERSP - Z);
   return { x: OX + (X - OX) * k, y: OY + (Y - OY) * k, k };
 }
+
+type V3 = { X: number; Y: number; Z: number };
+const ZMAX = PERSP - 80;
+function camPt(cam: Cam3, p: Pt, h = 0): V3 {
+  const px = ((p[0] + RAIL) * S - cam.fx) * cam.s;
+  const py = ((p[1] + RAIL) * S - cam.fy) * cam.s;
+  const r = (cam.rot * Math.PI) / 180;
+  const t = (cam.tilt * Math.PI) / 180;
+  const qx = px * Math.cos(r) - py * Math.sin(r);
+  const qy = px * Math.sin(r) + py * Math.cos(r);
+  const hz = h * S * cam.s;
+  return { X: OX + qx, Y: cam.cy + qy * Math.cos(t) - hz * Math.sin(t), Z: qy * Math.sin(t) + hz * Math.cos(t) };
+}
+const persp = (v: V3) => {
+  const k = PERSP / (PERSP - v.Z);
+  return [OX + (v.X - OX) * k, OY + (v.Y - OY) * k] as const;
+};
+/** Clip a polygon to the part in front of the camera, then project it. */
+function polyPath(cam: Cam3, pts: Pt[]): string | null {
+  const vs = pts.map((p) => camPt(cam, p));
+  const out: V3[] = [];
+  for (let i = 0; i < vs.length; i++) {
+    const a = vs[i]!;
+    const b = vs[(i + 1) % vs.length]!;
+    const ain = a.Z <= ZMAX;
+    const bin = b.Z <= ZMAX;
+    if (ain) out.push(a);
+    if (ain !== bin) {
+      const u = (ZMAX - a.Z) / (b.Z - a.Z);
+      out.push({ X: a.X + (b.X - a.X) * u, Y: a.Y + (b.Y - a.Y) * u, Z: ZMAX });
+    }
+  }
+  if (out.length < 3) return null;
+  return out.map((v, i) => `${i ? 'L' : 'M'}${persp(v).join(',')}`).join(' ') + ' Z';
+}
+function segment(cam: Cam3, a0: Pt, b0: Pt): [number, number, number, number] | null {
+  let a = camPt(cam, a0);
+  let b = camPt(cam, b0);
+  if (a.Z > ZMAX && b.Z > ZMAX) return null;
+  const cut = (p: V3, q: V3) => {
+    const u = (ZMAX - p.Z) / (q.Z - p.Z);
+    return { X: p.X + (q.X - p.X) * u, Y: p.Y + (q.Y - p.Y) * u, Z: ZMAX };
+  };
+  if (a.Z > ZMAX) a = cut(a, b);
+  if (b.Z > ZMAX) b = cut(b, a);
+  return [...persp(a), ...persp(b)] as [number, number, number, number];
+}
+const circlePts = (c0: Pt, r: number, n = 24): Pt[] =>
+  Array.from({ length: n }, (_, i) => [c0[0] + r * Math.cos((i / n) * Math.PI * 2), c0[1] + r * Math.sin((i / n) * Math.PI * 2)] as Pt);
+const rectPts = (a: Pt, b: Pt): Pt[] => [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]];
+
+const pathTone = (t: string | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' || t === 'object' ? c.objectPath : c.cuePath);
+
+/** The table and everything flat on it (zones, guides, ghost rings), drawn in perspective by hand. */
+const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, cam }) => {
+  const sights: Pt[] = [];
+  for (let x = 1; x < 8; x++) if (x !== 4) sights.push([x, -RAIL / 2], [x, 4 + RAIL / 2]);
+  for (let y = 1; y < 4; y++) sights.push([-RAIL / 2, y], [8 + RAIL / 2, y]);
+  const lw = (p: Pt, w: number) => {
+    const v = camPt(cam, p);
+    return v.Z > ZMAX ? w : w * (PERSP / (PERSP - v.Z)) * Math.max(0.6, cam.s * 0.8);
+  };
+  const rail = polyPath(cam, rectPts([-RAIL, -RAIL], [8 + RAIL, 4 + RAIL]));
+  const cushion = polyPath(cam, rectPts([-0.09, -0.09], [8.09, 4.09]));
+  const cloth = polyPath(cam, rectPts([0, 0], [8, 4]));
+  return (
+    <g>
+      <defs>
+        <linearGradient id="clothV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={c.clothDark} />
+          <stop offset="45%" stopColor={c.cloth} />
+          <stop offset="100%" stopColor={c.clothLight} />
+        </linearGradient>
+      </defs>
+      {rail && <path d={rail} fill="#101215" stroke={c.railEdge} strokeWidth={3} />}
+      {cushion && <path d={cushion} fill={c.cushion} />}
+      {cloth && <path d={cloth} fill={cam.tilt > 0 ? 'url(#clothV)' : c.cloth} />}
+      {sights.map((p, i) => {
+        const v = camPt(cam, p);
+        if (v.Z > ZMAX) return null;
+        const [x, y] = persp(v);
+        return <circle key={`s${i}`} cx={x} cy={y} r={lw(p, 4)} fill={c.sight} opacity={0.7} />;
+      })}
+      {Object.values(POCKETS).map((p, i) => {
+        const d = polyPath(cam, circlePts(p, 0.23));
+        return d ? <path key={`p${i}`} d={d} fill="#000" stroke="#2A2D33" strokeWidth={3} /> : null;
+      })}
+      {step.zones?.map((z, i) => {
+        const at = z.appearAt ?? 0;
+        const k = interpolate(t, [at, at + 0.35], [0, 1], clamp);
+        const d = k > 0 ? polyPath(cam, rectPts(z.from, z.to)) : null;
+        if (!d) return null;
+        const col = toneColor(z.tone ?? 'gold');
+        return <path key={`z${i}`} d={d} opacity={k} fill={col} fillOpacity={0.18} stroke={col} strokeWidth={4} strokeDasharray="12 8" />;
+      })}
+      {step.guides?.map((g, i) => {
+        const at = g.at ?? 0.2;
+        const k = interpolate(t, [at, at + 0.5], [0, 1], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
+        if (k <= 0) return null;
+        const end: Pt = [g.from[0] + (g.to[0] - g.from[0]) * k, g.from[1] + (g.to[1] - g.from[1]) * k];
+        const sgm = segment(cam, g.from, end);
+        if (!sgm) return null;
+        return (
+          <line key={`l${i}`} x1={sgm[0]} y1={sgm[1]} x2={sgm[2]} y2={sgm[3]} stroke={pathTone(g.tone ?? 'cue')} strokeWidth={lw(g.from, 6)}
+            strokeLinecap="round" strokeDasharray={g.dashed === false ? undefined : '14 14'} opacity={0.9} />
+        );
+      })}
+      {step.ghosts?.map((g, i) => {
+        const at = g.appearAt ?? 0;
+        const k = interpolate(t, [at, at + 0.35], [0, 1], clamp);
+        const d = k > 0 ? polyPath(cam, circlePts(g.at, R * (g.label ? 1.6 : 1) * k)) : null;
+        if (!d) return null;
+        return <path key={`h${i}`} d={d} fill="rgba(0,0,0,0.25)" stroke={toneColor(g.tone ?? 'neutral')} strokeWidth={4} strokeDasharray="8 6" />;
+      })}
+    </g>
+  );
+};
 
 const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -110,6 +227,7 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
 
   return (
     <svg width={1080} height={VIEW_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+      <FlatLayer step={step} t={t} cam={cam} />
       <defs>
         <radialGradient id="shade" cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="rgba(255,255,255,0.65)" />

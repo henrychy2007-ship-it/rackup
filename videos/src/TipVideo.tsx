@@ -273,22 +273,6 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
             background: 'radial-gradient(ellipse at 50% 60%, #15181D 0%, #07080A 75%)', perspective: 1100, perspectiveOrigin: '540px 240px',
           }}
         >
-          <div
-            style={{
-              position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
-              transform: `translate(540px, ${c3.cy}px) rotateX(${c3.tilt}deg) rotateZ(${c3.rot}deg) scale(${c3.s}) translate(${-c3.fx}px, ${-c3.fy}px)`,
-            }}
-          >
-          <TableBase />
-          {tl.steps.map(({ step, from, dur }, i) => {
-            const lead = i === 0 ? INTRO : 0;
-            return (
-              <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
-                <StepTable step={step} flat />
-              </Sequence>
-            );
-          })}
-          </div>
           {tl.steps.map(({ step, from, dur }, i) => {
             const lead = i === 0 ? INTRO : 0;
             return (

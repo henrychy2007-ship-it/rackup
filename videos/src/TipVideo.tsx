@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Easing, Freeze, Html5Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont } from '@remotion/fonts';
 
-import { Caption, ChapterRow, ContactCard, Headline, Progress, RackMark, ResultCard, SourceCard, StepPill, TierChip, Wordmark } from './parts';
+import { Caption, CardLayer, ChapterRow, ContactCard, Headline, Progress, RackMark, ResultCard, SourceCard, StepPill, TierChip, Wordmark } from './parts';
 import { TABLE_H, TABLE_W, TableBase, TableScene } from './Table';
 import { c, font, tierMetal, type Tier } from './theme';
 import { animEnd, sfxEvents } from './sim';
@@ -88,7 +88,7 @@ const StepUi: React.FC<{ step: Step; revealSec: number; isHook: boolean; lesson:
     )}
     {lesson && step.headline && (
       <div style={{ position: 'absolute', top: 214, left: 56, right: 120, height: 240, display: 'flex', alignItems: 'center' }}>
-        <Headline text={step.headline} tone={step.headlineTone ?? 'bad'} />
+        <Headline text={step.headline} tone={step.headlineTone ?? 'bad'} revealSec={revealSec} />
       </div>
     )}
     <FadeIn
@@ -103,9 +103,16 @@ const StepUi: React.FC<{ step: Step; revealSec: number; isHook: boolean; lesson:
       {step.result && <ResultCard result={step.result} />}
       {step.result2 && <ResultCard result={step.result2} />}
     </FadeIn>
-    <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: lesson ? L_CAPTION_TOP : CAPTION_TOP }}>
-      <Caption text={step.caption} revealSec={revealSec} />
-    </div>
+    {lesson && step.card && (
+      <div style={{ position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: VIEW_H, overflow: 'hidden' }}>
+        <CardLayer card={step.card} />
+      </div>
+    )}
+    {!lesson && (
+      <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: CAPTION_TOP }}>
+        <Caption text={step.caption} revealSec={revealSec} />
+      </div>
+    )}
   </>
 );
 
@@ -219,20 +226,29 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
   const curIdx = tl.steps.reduce((acc, s, i) => (frame >= s.from ? i : acc), 0);
   const curStep = tl.steps[curIdx]?.step;
   const cam = camAt(tl, frame);
+  // Lesson progress: one segment per chapter run (a chapter that spans several lines is one segment).
+  const chapterSpans: [number, number][] = [];
+  const chapterOf: number[] = [];
+  tl.steps.forEach((s, i) => {
+    const prev = tl.steps[i - 1];
+    if (!prev || (prev.step.chapter ?? '').split(' · ')[0] !== (s.step.chapter ?? '').split(' · ')[0]) chapterSpans.push([s.from, 0]);
+    chapterSpans[chapterSpans.length - 1]![1] += s.dur;
+    chapterOf.push(chapterSpans.length - 1);
+  });
   const { cam: c3, cutAt, shooter } = cam3At(tl, frame, fps);
   const flash = cutAt === 0 ? 0 : interpolate(frame - cutAt, [0, 4], [0.3, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c.bg} 0%, ${c.bgDeep} 100%)`, color: c.text }}>
       <div style={{ position: 'absolute', top: 130, left: 48, right: 48 }}>
-        <Progress spans={tl.steps.map((s) => [s.from, s.dur] as const)} />
+        <Progress spans={lesson ? chapterSpans : tl.steps.map((s) => [s.from, s.dur] as const)} />
       </div>
       {lesson ? (
         <div style={{ position: 'absolute', top: 160, left: 48, right: 48 }}>
           <ChapterRow
             chapter={inLast && tip.inlineCta ? tip.inlineCta : (curStep?.chapter ?? '')}
             lesson={tip.lesson!}
-            index={curIdx}
-            count={tl.steps.length}
+            index={chapterOf[curIdx] ?? 0}
+            count={chapterSpans.length}
             accent={inLast && tip.inlineCta ? c.felt : c.bad}
           />
         </div>

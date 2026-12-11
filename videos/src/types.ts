@@ -57,9 +57,16 @@ export type Step = {
    * top = overhead diagram; low = table-level, behind `focus` looking toward `look`; scale zooms in (macro ≈ 2.5+).
    */
   shots?: Shot[];
+  /** Lesson format: a full-frame card over the table (a word reveal, the lesson series list) or a big fix number. */
+  card?: Card;
   /** A cited source card in the panel area, e.g. research behind the claim. */
   source?: { title: string; url: string; appearAt: number };
 };
+
+export type Card =
+  | { kind: 'word'; small: string; big: string; sub?: string }
+  | { kind: 'series'; title: string; items: { n: number; name: string; state: 'done' | 'this' | 'next' }[] }
+  | { kind: 'number'; n: string };
 
 export type Shot = { at: number; view: 'top' | 'low'; focus: Pt; scale: number; look?: Pt; tilt?: number; shooter?: boolean; height?: number };
 

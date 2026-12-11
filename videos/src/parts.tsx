@@ -231,29 +231,80 @@ export const ChapterRow: React.FC<{ chapter: string; lesson: number; index: numb
   </div>
 );
 
-/** Lesson format: big condensed headline; *words* take the accent colour. Springs in on each step. */
-export const Headline: React.FC<{ text: string; tone: Tone }> = ({ text, tone }) => {
+/** Lesson format: big condensed headline that builds word by word with the voice; *words* take the accent colour. */
+export const Headline: React.FC<{ text: string; tone: Tone; revealSec?: number }> = ({ text, tone, revealSec }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const k = spring({ frame, fps, config: { damping: 14, stiffness: 200 } });
-  const parts = text.split(/(\*[^*]+\*)/).filter(Boolean);
-  const len = text.replace(/\*/g, '').length;
-  const size = len <= 16 ? 120 : len <= 24 ? 100 : 88;
+  const words: { w: string; hi: boolean }[] = [];
+  let hi = false;
+  for (const raw of text.split(/\s+/)) {
+    if (raw.startsWith('*')) hi = true;
+    words.push({ w: raw.replace(/\*/g, ''), hi });
+    if (raw.endsWith('*') && raw.length > 1) hi = false;
+  }
+  const len = words.reduce((n, w) => n + w.w.length + 1, 0);
+  const size = len <= 16 ? 124 : len <= 26 ? 108 : len <= 38 ? 94 : 82;
+  let chars = 0;
+  const span = (revealSec ?? 0) * fps * 0.85;
   return (
-    <div
-      style={{
-        fontFamily: font.display, fontSize: size, lineHeight: 1.02, letterSpacing: 1, color: c.text, textTransform: 'uppercase',
-        opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 30}px)`,
-        textShadow: '0 6px 24px rgba(0,0,0,0.6)',
-      }}
-    >
-      {parts.map((p, i) =>
-        p.startsWith('*') ? (
-          <span key={i} style={{ color: toneColor(tone) }}>{p.slice(1, -1)}</span>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
+    <div style={{ fontFamily: font.display, fontSize: size, lineHeight: 1.02, letterSpacing: 1, color: c.text, textTransform: 'uppercase', textShadow: '0 6px 24px rgba(0,0,0,0.6)' }}>
+      {words.map(({ w, hi: h }, i) => {
+        const at = revealSec ? (chars / len) * span : 0;
+        chars += w.length + 1;
+        const k = spring({ frame: frame - at, fps, config: { damping: 15, stiffness: 260 } });
+        return (
+          <span key={i} style={{ display: 'inline-block', marginRight: '0.22em', color: h ? toneColor(tone) : c.text, opacity: Math.min(1, k * 1.6), transform: `translateY(${(1 - k) * 18}px) scale(${0.92 + 0.08 * k})` }}>
+            {w}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/** Lesson format: full-frame cards. */
+export const CardLayer: React.FC<{ card: NonNullable<Step['card']> }> = ({ card }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame, fps, config: { damping: 13, stiffness: 170 } });
+  if (card.kind === 'number') {
+    return (
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+        <div style={{ fontFamily: font.display, fontSize: 620, lineHeight: 1, color: 'transparent', WebkitTextStroke: '6px rgba(255,255,255,0.55)', opacity: interpolate(frame, [0, 6, 40, 60], [0, 1, 1, 0.35], clamp), transform: `scale(${1.25 - 0.25 * k})` }}>
+          {card.n}
+        </div>
+      </div>
+    );
+  }
+  const bg: React.CSSProperties = { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #14171C 0%, #07080A 80%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' };
+  if (card.kind === 'word') {
+    return (
+      <div style={bg}>
+        <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 34, letterSpacing: 8, color: c.muted, marginBottom: 10 }}>{card.small}</div>
+        <div style={{ fontFamily: font.display, fontSize: 250, lineHeight: 0.95, color: c.bad, transform: `scale(${0.6 + 0.4 * k})`, opacity: k, textShadow: '0 0 60px rgba(244,63,94,0.35)' }}>{card.big}</div>
+        <div style={{ width: 640 * k, height: 4, background: c.bad, margin: '22px 0' }} />
+        {card.sub && <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 30, letterSpacing: 4, color: c.text, opacity: interpolate(frame, [12, 20], [0, 1], clamp) }}>{card.sub}</div>}
+      </div>
+    );
+  }
+  return (
+    <div style={{ ...bg, justifyContent: 'flex-start', paddingTop: 70, gap: 22 }}>
+      <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 30, letterSpacing: 8, color: c.muted, marginBottom: 10 }}>{card.title}</div>
+      {card.items.map((it, i) => {
+        const kk = spring({ frame: frame - i * 5, fps, config: { damping: 14, stiffness: 200 } });
+        const col = it.state === 'done' ? c.muted : it.state === 'this' ? c.bad : c.felt;
+        return (
+          <div key={i} style={{ width: 820, padding: '20px 30px', borderRadius: 14, border: `4px solid ${it.state === 'done' ? c.border : col}`, background: 'rgba(23,26,31,0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', opacity: kk, transform: `translateX(${(1 - kk) * -60}px)` }}>
+            <div>
+              <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 22, letterSpacing: 4, color: c.muted }}>LESSON {String(it.n).padStart(2, '0')}</div>
+              <div style={{ fontFamily: font.display, fontSize: 66, color: it.state === 'done' ? c.muted : c.text }}>{it.name}</div>
+            </div>
+            <div style={{ fontFamily: font.display, fontSize: 36, letterSpacing: 2, color: it.state === 'next' ? '#06210F' : col, background: it.state === 'next' ? c.felt : 'transparent', padding: it.state === 'next' ? '8px 20px' : 0, borderRadius: 999 }}>
+              {it.state === 'done' ? '✓ DONE' : it.state === 'this' ? 'THIS ONE' : '+ FOLLOW'}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

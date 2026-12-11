@@ -22,6 +22,10 @@
       {
         "text": "Now pot five in a row from each spot and keep moving back.",
         "seconds": 3.47
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -48,6 +52,10 @@
       {
         "text": "Drill time. Call stun, follow or draw, point where it’ll stop, then shoot.",
         "seconds": 4.06
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -70,6 +78,10 @@
       {
         "text": "Got it right? Send this to the friend who’d get it wrong.",
         "seconds": 2.48
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -96,6 +108,10 @@
       {
         "text": "Drill. Five in a row at soft speed, then five more with outside english.",
         "seconds": 4.6
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -118,6 +134,10 @@
       {
         "text": "Bar rules? Agree on this before you break. Which rules do you play? Comment.",
         "seconds": 4.12
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -140,6 +160,10 @@
       {
         "text": "Drill. Same shot three ways. Center, left, then right english. Make all three in a row.",
         "seconds": 5.1
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -162,6 +186,10 @@
       {
         "text": "Drill. Pot the one and land in the box. Ten tries. Comment your score.",
         "seconds": 3.92
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -184,6 +212,10 @@
       {
         "text": "Ten tries. Six is Silver, eight is Gold. Comment your score.",
         "seconds": 3.73
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   },
@@ -206,6 +238,10 @@
       {
         "text": "Drill. Start one diamond apart and draw back a diamond. Make it three times, then add a diamond.",
         "seconds": 5.93
+      },
+      {
+        "text": "Follow for a new drill every day.",
+        "seconds": 1.8
       }
     ]
   }

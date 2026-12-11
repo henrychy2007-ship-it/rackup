@@ -24,8 +24,8 @@
         "seconds": 3.47
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -54,8 +54,8 @@
         "seconds": 4.06
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -64,24 +64,28 @@
     "speed": 1.15,
     "lines": [
       {
-        "text": "Half-ball cut with follow. Where does the cue ball go? A, B or C? Lock it in.",
-        "seconds": 4.82
+        "text": "Half-ball cut, rolling cue ball. Where does the white go? A, B or C? Lock it in.",
+        "seconds": 5.15
       },
       {
-        "text": "It’s B. Follow bends the cue ball forward, about thirty degrees off your aim line.",
-        "seconds": 5.19
+        "text": "Most players say A, straight down the tangent line. But that only happens with stun.",
+        "seconds": 4.91
       },
       {
-        "text": "A is stun, ninety degrees down the tangent line. C is draw, back past ninety.",
-        "seconds": 4.98
+        "text": "It’s B. A rolling cue ball bends about thirty degrees off your aim line. That’s Doctor Dave’s thirty degree rule, from Colorado State.",
+        "seconds": 8.56
       },
       {
-        "text": "Got it right? Send this to the friend who’d get it wrong.",
-        "seconds": 2.48
+        "text": "The fix: make a peace sign. Point one finger down your aim line. The other finger is where the white goes.",
+        "seconds": 6.25
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Now score it, RackUp style. Ten shots. Pot it and land in the box for two points. Fourteen out of twenty is Gold. Comment your score.",
+        "seconds": 8.38
+      },
+      {
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -110,8 +114,8 @@
         "seconds": 4.6
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -136,8 +140,8 @@
         "seconds": 4.12
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -162,8 +166,8 @@
         "seconds": 5.1
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -188,8 +192,8 @@
         "seconds": 3.92
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -214,8 +218,8 @@
         "seconds": 3.73
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   },
@@ -240,8 +244,8 @@
         "seconds": 5.93
       },
       {
-        "text": "Follow for a new drill every day.",
-        "seconds": 1.8
+        "text": "Follow for a new drill every day, and join the waitlist in bio.",
+        "seconds": 3.83
       }
     ]
   }

@@ -73,7 +73,7 @@ export const throwTip: Tip = {
       caption: 'Your aim was never the problem.',
       voice: 'Watch it again. Your aim was never the problem.',
       seconds: 3,
-      shots: [shot.top(mid(ob, pocket), 1.7)],
+      shots: [shot.top(mid(ob, pocket), 2.4)],
       balls: { cue: contact, '1': ob },
       guides: [
         { from: ob, to: pocket, tone: 'good', at: 0.2 },
@@ -119,7 +119,7 @@ export const throwTip: Tip = {
       caption: 'Slow shots get dragged the most.',
       voice: 'On a slow cut it can be several degrees. That’s the jaw, not the pocket.',
       seconds: 3.5,
-      shots: [shot.top(mid(ob, pocket), 1.7)],
+      shots: [shot.top(mid(ob, pocket), 2.4)],
       balls: { '1': ob },
       guides: [
         { from: ob, to: pocket, tone: 'good', at: 0.2 },
@@ -147,10 +147,10 @@ export const throwTip: Tip = {
       caption: 'Aim a touch thinner.',
       voice: 'Fix one. Aim a touch thinner than the ghost ball.',
       seconds: 3.5,
-      shots: [shot.top(contact, 2.6)],
+      shots: [shot.top(contact, 2.8)],
       balls: { cue: cb, '1': ob },
       ghosts: [
-        { at: contact, label: 'G', tone: 'neutral', appearAt: 0.3 },
+        { at: contact, tone: 'neutral', appearAt: 0.3 },
         { at: thinGhost, tone: 'good', appearAt: 1.0 },
       ],
       labels: [
@@ -167,7 +167,7 @@ export const throwTip: Tip = {
       caption: 'Hit it firmer.',
       voice: 'Fix two. Hit it firmer. Slow shots throw the most.',
       seconds: 3.5,
-      shots: [shot.top(mid(ob, pocket), 1.7)],
+      shots: [shot.top(mid(ob, pocket), 2.4)],
       balls: { '1': ob },
       guides: [
         { from: ob, to: thrownEnd, tone: 'bad', dashed: false, at: 0.3 },
@@ -200,7 +200,7 @@ export const throwTip: Tip = {
       caption: 'Don’t change your aim every shot.',
       voice: 'The mistake? Blaming your aim, and changing it every single shot.',
       seconds: 3.5,
-      shots: [shot.top(mid(cb, ob), 1.4)],
+      shots: [shot.top(mid(cb, ob), 2.3)],
       balls: { cue: cb, '1': ob },
       guides: [
         { from: cb, to: add(cb, scale(rot(aimDir, 3), 2.3)), tone: 'bad', at: 0.2 },
@@ -209,7 +209,7 @@ export const throwTip: Tip = {
       ],
       labels: [
         { text: 'SHOT 2', at: add(cb, scale(rot(aimDir, 3), 2.3)), tone: 'bad', appearAt: 0.4 },
-        { text: 'SHOT 6', at: add(cb, scale(rot(aimDir, -4), 2.0)), tone: 'bad', appearAt: 1.0 },
+        { text: 'SHOT 6', at: add(cb, scale(rot(aimDir, -4), 1.3)), tone: 'bad', appearAt: 1.0 },
       ],
     },
     {
@@ -258,7 +258,7 @@ export const throwTip: Tip = {
       caption: 'Thick or thin?',
       voice: 'Your turn. Do your slow cuts miss thick, or thin? Comment it.',
       seconds: 3.5,
-      shots: [shot.top(mid(ob, pocket), 1.7)],
+      shots: [shot.top(mid(ob, pocket), 2.4)],
       balls: { '1': ob },
       guides: [
         { from: ob, to: thrownEnd, tone: 'bad', at: 0.2 },

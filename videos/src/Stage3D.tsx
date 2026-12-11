@@ -9,7 +9,7 @@ import type { Step, Tone } from './types';
 
 /** Lesson-format camera: the table plane (in table px) is moved so `f` sits at (540, cy), turned by rot, tilted back by tilt. */
 export type Cam3 = { fx: number; fy: number; s: number; rot: number; tilt: number; cy: number };
-export const VIEW_H = 800;
+export const VIEW_H = 1170;
 export const PERSP = 1100;
 const OX = 540;
 const OY = VIEW_H * 0.3;

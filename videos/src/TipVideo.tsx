@@ -131,7 +131,12 @@ const tpx = (p: Pt) => [(p[0] + 0.42) * 112, (p[1] + 0.42) * 112] as const;
 function shotCam(shot: Shot, sinceCut: number): Cam3 {
   const [fx, fy] = tpx(shot.focus);
   const push = 1 + 0.05 * Math.min(1, sinceCut / 3);
-  if (shot.view === 'top') return { fx, fy, s: shot.scale * push, rot: 0, tilt: 0, cy: VIEW_H / 2 };
+  if (shot.view === 'top') {
+    // Overhead: keep the table filling the frame (no dark bands) once it is bigger than the view.
+    const sc = shot.scale * push;
+    const fit = (f: number, size: number, half: number) => (size * sc <= half * 2 ? size / 2 : Math.min(size - half / sc, Math.max(half / sc, f)));
+    return { fx: fit(fx, TABLE_W, 540), fy: fit(fy, TABLE_H, VIEW_H / 2), s: sc, rot: 0, tilt: 0, cy: VIEW_H / 2 };
+  }
   const look = shot.look ?? [4, 2];
   const ang = (Math.atan2(look[1] - shot.focus[1], look[0] - shot.focus[0]) * 180) / Math.PI;
   return { fx, fy, s: shot.scale * push, rot: -90 - ang, tilt: shot.tilt ?? 66, cy: VIEW_H * (shot.height ?? 0.74) };

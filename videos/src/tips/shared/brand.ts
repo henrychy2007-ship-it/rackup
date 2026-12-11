@@ -6,7 +6,7 @@ export const FOLLOW_END: Tip['endCard'] = {
   sub: 'A new drill every day',
   cta: 'JOIN THE WAITLIST · LINK IN BIO',
   seconds: 1.8,
-  voice: 'Follow for a new drill every day, and join the waitlist in bio.',
+  voice: 'Follow, and join the waitlist in bio.',
 };
 
 /** Shown in the kicker row during the last step. */

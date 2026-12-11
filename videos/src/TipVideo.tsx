@@ -104,9 +104,14 @@ const EndCard: React.FC<{ tip: Tip }> = ({ tip }) => {
         <RackMark size={120} />
         <Wordmark size={160} />
       </div>
-      <div style={{ fontFamily: font.display, fontSize: 80, color: c.text, textAlign: 'center', lineHeight: 1.05, opacity: enter }}>
+      <div style={{ fontFamily: font.display, fontSize: 84, color: c.text, textAlign: 'center', lineHeight: 1.05, opacity: enter }}>
         {tip.endCard.headline}
       </div>
+      {tip.endCard.sub && (
+        <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 44, color: c.gold, textAlign: 'center', marginTop: -16, opacity: enter }}>
+          {tip.endCard.sub}
+        </div>
+      )}
       <div style={{ display: 'flex', gap: 12 }}>
         {tiers.map((t, i) => (
           <TierChip key={t} tier={t} size={104} lit={interpolate(frame, [2 + i * 2, 6 + i * 2], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
@@ -118,9 +123,9 @@ const EndCard: React.FC<{ tip: Tip }> = ({ tip }) => {
           background: c.felt,
           color: '#06210F',
           fontFamily: font.display,
-          fontSize: 58,
+          fontSize: 46,
           letterSpacing: 2,
-          padding: '22px 52px',
+          padding: '20px 44px',
           borderRadius: 999,
           boxShadow: '0 0 60px rgba(34,197,94,0.5)',
         }}

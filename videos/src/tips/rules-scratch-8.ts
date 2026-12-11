@@ -1,5 +1,6 @@
 import { POCKETS } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 import { cb, contact, ob } from './shared/half-ball-cut';
 
 const sinkEight = (at: number) => [
@@ -16,7 +17,7 @@ export const rulesScratch8: Tip = {
   kicker: 'RACKUP RULES · 8-BALL',
   tier: 'bronze',
   hook: 'SCRATCH ON THE 8 = LOSS?',
-  inlineCta: 'MORE RULES · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'RULES FIGHT',
@@ -60,5 +61,5 @@ export const rulesScratch8: Tip = {
       result: { title: 'ASK FIRST', sub: 'Then comment your rules', tone: 'gold', appearAt: 0.6 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

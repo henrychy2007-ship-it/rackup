@@ -1,6 +1,7 @@
 import { add, along, POCKETS, scale } from '../geo';
 import { curveMoves } from '../paths';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 import { aimDir, cb, contact, drawEnd, followDir, followEnd, ob, pocket, shot, stunEnd, tan } from './shared/half-ball-cut';
 
 const s0 = shot(0.9);
@@ -13,7 +14,7 @@ export const ninetyThirty: Tip = {
   title: 'THE 90/30 RULE',
   kicker: 'RACKUP TIPS · GOLD',
   hook: 'SCRATCHING ON CUT SHOTS?',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   tier: 'gold',
   steps: [
     {
@@ -96,6 +97,6 @@ export const ninetyThirty: Tip = {
       result: { title: 'CALL IT', sub: '10 shots · score your calls', tone: 'gold', appearAt: 1.8 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };
 

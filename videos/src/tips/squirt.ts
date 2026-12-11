@@ -1,5 +1,6 @@
 import { add, along, contactPoint, ghostBall, POCKETS, rot, scale, sub, toRail, unit, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 // Long straight-in shot. Right english squirts the cue ball left of the aim line (exaggerated to read on a phone).
 const pocket = POCKETS.footBottom;
@@ -19,7 +20,7 @@ export const squirt: Tip = {
   kicker: 'RACKUP TIPS · PLATINUM',
   tier: 'platinum',
   hook: 'USING SIDE SPIN? YOUR AIM JUST MOVED',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'THE PROBLEM',
@@ -77,5 +78,5 @@ export const squirt: Tip = {
       result: { title: '3 IN A ROW', sub: 'Center · left · right', tone: 'gold', appearAt: 0.8 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

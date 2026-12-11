@@ -1,6 +1,7 @@
 import { add, scale } from '../geo';
 import { curveMoves } from '../paths';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 import { cb, contact, followDir, followEnd, ob, shot, stunEnd, drawEnd, tan } from './shared/half-ball-cut';
 
 const quiz = [
@@ -16,7 +17,7 @@ export const callItHalfBall: Tip = {
   kicker: 'RACKUP CALL IT · GOLD',
   tier: 'gold',
   hook: 'WHERE DOES THE CUE BALL GO?',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'CALL IT',
@@ -72,5 +73,5 @@ export const callItHalfBall: Tip = {
       result: { title: 'SEND IT', sub: 'Then comment your answer', tone: 'gold', appearAt: 0.4 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

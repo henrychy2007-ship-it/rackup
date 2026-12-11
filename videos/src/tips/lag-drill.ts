@@ -1,5 +1,6 @@
 import { R, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 // Lag drill: from the head string, up to the foot rail and back, stopping inside the first diamond.
 const y = 2.3;
@@ -17,7 +18,7 @@ export const lagDrill: Tip = {
   kicker: 'RACKUP SCORE IT · SILVER',
   tier: 'silver',
   hook: 'CAN YOU SCORE 6/10 ON THIS?',
-  inlineCta: 'FREE DRILL SHEET · LINK IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'SCORE IT',
@@ -71,5 +72,5 @@ export const lagDrill: Tip = {
       result: { title: 'SCORE /10', sub: '6 Silver · 8 Gold', tone: 'gold', appearAt: 0.5 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

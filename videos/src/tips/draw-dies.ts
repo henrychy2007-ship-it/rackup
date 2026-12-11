@@ -1,5 +1,6 @@
 import { add, along, ghostBall, POCKETS, scale, sub, unit, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 // Long straight-in shot: a slow draw arrives rolling and follows; a firm one still has backspin and comes back.
 const pocket = POCKETS.footBottom;
@@ -15,7 +16,7 @@ export const drawDies: Tip = {
   kicker: 'RACKUP TIPS · SILVER',
   tier: 'silver',
   hook: 'YOUR DRAW SHOT DIES. HERE’S WHY',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'THE PROBLEM',
@@ -80,5 +81,5 @@ export const drawDies: Tip = {
       result: { title: '3 THEN BACK', sub: 'Add a diamond each time', tone: 'gold', appearAt: 1.6 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

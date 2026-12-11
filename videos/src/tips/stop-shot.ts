@@ -1,5 +1,6 @@
 import { along, ghostBall, POCKETS, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 const pocket = POCKETS.footBottom;
 const ob: Pt = [6, 3];
@@ -11,7 +12,7 @@ export const stopShot: Tip = {
   title: 'THE STOP SHOT',
   kicker: 'RACKUP TIPS · BRONZE',
   hook: 'STOP SCRATCHING ON STRAIGHT SHOTS',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   tier: 'bronze',
   steps: [
     {
@@ -86,5 +87,5 @@ export const stopShot: Tip = {
       result: { title: '5 IN A ROW', sub: 'Cue ball can’t drift', tone: 'gold', appearAt: 1.7 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

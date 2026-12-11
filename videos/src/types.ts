@@ -59,7 +59,7 @@ export type Tip = {
   tier: Tier;
   steps: Step[];
   /** Keep it ~1.5s: a long static card is where people swipe. Voice is optional (the last step can carry the CTA). */
-  endCard: { headline: string; cta: string; seconds: number; voice?: string };
+  endCard: { headline: string; sub?: string; cta: string; seconds: number; voice?: string };
   /** Small line shown in place of the kicker during the last step. */
   inlineCta?: string;
 };

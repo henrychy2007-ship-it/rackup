@@ -1,5 +1,6 @@
 import { add, ghostBall, POCKETS, rot, scale, sub, toRail, unit, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 // Thin cut into the top corner. Throw drags the object ball toward the cue ball's line, so it misses thick.
 const pocket = POCKETS.footTop;
@@ -23,7 +24,7 @@ export const throwTip: Tip = {
   kicker: 'RACKUP TIPS · GOLD',
   tier: 'gold',
   hook: 'SLOW CUT SHOTS MISS THICK',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'THE PROBLEM',
@@ -98,5 +99,5 @@ export const throwTip: Tip = {
       result: { title: '5 + 5', sub: 'Soft, then outside english', tone: 'gold', appearAt: 0.8 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

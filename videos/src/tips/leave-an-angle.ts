@@ -1,5 +1,6 @@
 import { add, along, ghostBall, POCKETS, rot, scale, sub, tangentDir, unit, type Pt } from '../geo';
 import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
 
 // Two balls left: the 1 into the top corner, then the 2 into the bottom side pocket.
 const p1 = POCKETS.footTop;
@@ -24,7 +25,7 @@ export const leaveAnAngle: Tip = {
   kicker: 'RACKUP PRO VS AMATEUR · SILVER',
   tier: 'silver',
   hook: 'STRAIGHT-IN SHOTS ARE A TRAP',
-  inlineCta: 'MORE DRILLS · WAITLIST IN BIO',
+  inlineCta: INLINE_CTA,
   steps: [
     {
       label: 'AMATEUR',
@@ -88,5 +89,5 @@ export const leaveAnAngle: Tip = {
       result: { title: 'SCORE /10', sub: '6 = Silver · 8 = Gold', tone: 'gold', appearAt: 0.8 },
     },
   ],
-  endCard: { headline: 'TRAIN WITH RACKUP', cta: 'WAITLIST IN BIO', seconds: 1.5 },
+  endCard: FOLLOW_END,
 };

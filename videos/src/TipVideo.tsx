@@ -97,6 +97,10 @@ type Cam = { fx: number; fy: number; s: number };
 const camOf = (step: Step): Cam =>
   step.zoom ? { fx: (step.zoom.at[0] + 0.42) * 112, fy: (step.zoom.at[1] + 0.42) * 112, s: step.zoom.scale } : { fx: TABLE_W / 2, fy: TABLE_H / 2, s: 1 };
 const CAM_EASE = 14;
+// Keep a zoomed table filling the viewport: no empty edges once it is wider/taller than the frame.
+const clampT = (t: number, size: number, view: number) => (size <= view ? t : Math.min(0, Math.max(view - size, t)));
+const camX = (k: Cam) => (k.s === 1 && k.fx === TABLE_W / 2 ? (1080 - TABLE_W) / 2 : clampT(540 - k.fx * k.s, TABLE_W * k.s, 1080));
+const camY = (k: Cam) => clampT(TABLE_H / 2 - k.fy * k.s, TABLE_H * k.s, TABLE_H);
 
 function camAt(tl: Timeline, frame: number): Cam {
   let prev: Cam = camOf(tl.steps[0]!.step);
@@ -225,7 +229,7 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
         <div
           style={{
             position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
-            transform: `translate(${540 - cam.fx * cam.s}px, ${TABLE_H / 2 - cam.fy * cam.s}px) scale(${cam.s})`,
+            transform: `translate(${camX(cam)}px, ${camY(cam)}px) scale(${cam.s})`,
           }}
         >
           <TableBase />

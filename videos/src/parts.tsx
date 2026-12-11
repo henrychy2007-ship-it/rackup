@@ -238,7 +238,7 @@ export const Headline: React.FC<{ text: string; tone: Tone }> = ({ text, tone })
   const k = spring({ frame, fps, config: { damping: 14, stiffness: 200 } });
   const parts = text.split(/(\*[^*]+\*)/).filter(Boolean);
   const len = text.replace(/\*/g, '').length;
-  const size = len <= 18 ? 120 : len <= 30 ? 104 : 90;
+  const size = len <= 16 ? 120 : len <= 24 ? 100 : 88;
   return (
     <div
       style={{

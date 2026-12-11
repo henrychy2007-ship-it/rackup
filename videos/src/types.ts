@@ -45,6 +45,15 @@ export type Step = {
   voice?: string;
   /** Extra sounds beyond the automatic ones (cue strike, ball contact, pocket), e.g. a rail hit. */
   sfx?: { kind: Sfx; at: number }[];
+  /** Lesson format: chapter label at the top, e.g. "THE PROBLEM", "THE FIX". */
+  chapter?: string;
+  /** Lesson format: big headline for this step; *words* are coloured with headlineTone (default bad = red). */
+  headline?: string;
+  headlineTone?: Tone;
+  /** Camera close-up: centre on `at` (diamonds) at `scale`x. Eases from the previous step's framing. */
+  zoom?: { at: Pt; scale: number };
+  /** A cited source card in the panel area, e.g. research behind the claim. */
+  source?: { title: string; url: string; appearAt: number };
 };
 
 export type Sfx = 'cue' | 'clack' | 'pocket' | 'rail';
@@ -62,4 +71,6 @@ export type Tip = {
   endCard: { headline: string; sub?: string; cta: string; seconds: number; voice?: string };
   /** Small line shown in place of the kicker during the last step. */
   inlineCta?: string;
+  /** Lesson number: switches to the lesson format (chapters, per-step headlines, close-ups). */
+  lesson?: number;
 };

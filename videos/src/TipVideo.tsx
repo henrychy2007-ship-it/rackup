@@ -1,8 +1,8 @@
 import React from 'react';
-import { AbsoluteFill, Freeze, Html5Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, Freeze, Html5Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont } from '@remotion/fonts';
 
-import { Caption, ContactCard, Progress, RackMark, ResultCard, StepPill, TierChip, Wordmark } from './parts';
+import { Caption, ChapterRow, ContactCard, Headline, Progress, RackMark, ResultCard, SourceCard, StepPill, TierChip, Wordmark } from './parts';
 import { TABLE_H, TABLE_W, TableBase, TableScene } from './Table';
 import { c, font, tierMetal, type Tier } from './theme';
 import { animEnd, sfxEvents } from './sim';
@@ -58,30 +58,57 @@ const FadeIn: React.FC<{ children: React.ReactNode; style?: React.CSSProperties 
   return <div style={{ position: 'absolute', opacity: interpolate(frame, [0, 6], [0, 1], { extrapolateRight: 'clamp' }), ...style }}>{children}</div>;
 };
 
-const StepLayer: React.FC<{ step: Step; revealSec: number; isHook: boolean }> = ({ step, revealSec, isHook }) => {
+const StepTable: React.FC<{ step: Step }> = ({ step }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
-    <>
-      {!isHook && (
-        <div style={{ position: 'absolute', top: 392, width: '100%', display: 'flex', justifyContent: 'center' }}>
-          <StepPill text={step.label} />
-        </div>
-      )}
-      <FadeIn style={{ left: (1080 - TABLE_W) / 2, top: TABLE_TOP, width: TABLE_W, height: TABLE_H }}>
-        <TableScene step={step} t={frame / fps} />
-      </FadeIn>
-      <FadeIn style={{ left: 48, right: SAFE_RIGHT, top: PANEL_TOP, height: PANEL_H, display: 'flex', gap: 20 }}>
-        {step.contact && !step.result2 && <ContactCard contact={step.contact} />}
-        {step.result && <ResultCard result={step.result} />}
-        {step.result2 && <ResultCard result={step.result2} />}
-      </FadeIn>
-      <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: CAPTION_TOP }}>
-        <Caption text={step.caption} revealSec={revealSec} />
-      </div>
-    </>
+    <FadeIn style={{ left: 0, top: 0, width: TABLE_W, height: TABLE_H }}>
+      <TableScene step={step} t={frame / fps} />
+    </FadeIn>
   );
 };
+
+const StepUi: React.FC<{ step: Step; revealSec: number; isHook: boolean; lesson: boolean }> = ({ step, revealSec, isHook, lesson }) => (
+  <>
+    {!isHook && !lesson && (
+      <div style={{ position: 'absolute', top: 392, width: '100%', display: 'flex', justifyContent: 'center' }}>
+        <StepPill text={step.label} />
+      </div>
+    )}
+    {lesson && step.headline && (
+      <div style={{ position: 'absolute', top: 214, left: 56, right: 120, height: 240, display: 'flex', alignItems: 'center' }}>
+        <Headline text={step.headline} tone={step.headlineTone ?? 'bad'} />
+      </div>
+    )}
+    <FadeIn style={{ left: 48, right: SAFE_RIGHT, top: PANEL_TOP, height: PANEL_H, display: 'flex', gap: 20 }}>
+      {step.source && <SourceCard source={step.source} />}
+      {step.contact && !step.result2 && !step.source && <ContactCard contact={step.contact} />}
+      {step.result && <ResultCard result={step.result} />}
+      {step.result2 && <ResultCard result={step.result2} />}
+    </FadeIn>
+    <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: CAPTION_TOP }}>
+      <Caption text={step.caption} revealSec={revealSec} />
+    </div>
+  </>
+);
+
+/** Camera framing for the table: the point (table px) put at the viewport centre, and the zoom. */
+type Cam = { fx: number; fy: number; s: number };
+const camOf = (step: Step): Cam =>
+  step.zoom ? { fx: (step.zoom.at[0] + 0.42) * 112, fy: (step.zoom.at[1] + 0.42) * 112, s: step.zoom.scale } : { fx: TABLE_W / 2, fy: TABLE_H / 2, s: 1 };
+const CAM_EASE = 14;
+
+function camAt(tl: Timeline, frame: number): Cam {
+  let prev: Cam = camOf(tl.steps[0]!.step);
+  for (const { step, from } of tl.steps) {
+    const cur = camOf(step);
+    if (frame < from) break;
+    const k = interpolate(frame, [from, from + CAM_EASE], [0, 1], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
+    const mix = { fx: prev.fx + (cur.fx - prev.fx) * k, fy: prev.fy + (cur.fy - prev.fy) * k, s: prev.s + (cur.s - prev.s) * k };
+    prev = k >= 1 ? cur : mix;
+  }
+  return prev;
+}
 
 const EndCard: React.FC<{ tip: Tip }> = ({ tip }) => {
   const frame = useCurrentFrame();
@@ -145,18 +172,34 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
   const last = tl.steps[tl.steps.length - 1];
   const inLast = last ? frame >= last.from && frame < tl.end.from : false;
   const titleIn = spring({ frame: frame - (first?.dur ?? 0), fps, config: { damping: 13, stiffness: 160 } });
+  const lesson = tip.lesson !== undefined;
+  const curIdx = tl.steps.reduce((acc, s, i) => (frame >= s.from ? i : acc), 0);
+  const curStep = tl.steps[curIdx]?.step;
+  const cam = camAt(tl, frame);
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c.bg} 0%, ${c.bgDeep} 100%)`, color: c.text }}>
       <div style={{ position: 'absolute', top: 130, left: 48, right: 48 }}>
         <Progress spans={tl.steps.map((s) => [s.from, s.dur] as const)} />
       </div>
-      <div style={{ position: 'absolute', top: 168, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-        <RackMark size={40} />
-        <span style={{ fontFamily: font.display, fontSize: 34, letterSpacing: 3, color: inLast && tip.inlineCta ? c.felt : c.muted }}>
-          {inLast && tip.inlineCta ? tip.inlineCta : inHook ? tip.title : tip.kicker}
-        </span>
-      </div>
-      {inHook ? (
+      {lesson ? (
+        <div style={{ position: 'absolute', top: 160, left: 48, right: 48 }}>
+          <ChapterRow
+            chapter={inLast && tip.inlineCta ? tip.inlineCta : (curStep?.chapter ?? '')}
+            lesson={tip.lesson!}
+            index={curIdx}
+            count={tl.steps.length}
+            accent={inLast && tip.inlineCta ? c.felt : c.bad}
+          />
+        </div>
+      ) : (
+        <div style={{ position: 'absolute', top: 168, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+          <RackMark size={40} />
+          <span style={{ fontFamily: font.display, fontSize: 34, letterSpacing: 3, color: inLast && tip.inlineCta ? c.felt : c.muted }}>
+            {inLast && tip.inlineCta ? tip.inlineCta : inHook ? tip.title : tip.kicker}
+          </span>
+        </div>
+      )}
+      {lesson ? null : inHook ? (
         <div
           style={{
             position: 'absolute', top: 222, left: 70, right: 110, height: 230,
@@ -178,14 +221,29 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
           {tip.title}
         </div>
       )}
-      <div style={{ position: 'absolute', left: (1080 - TABLE_W) / 2, top: TABLE_TOP, width: TABLE_W, height: TABLE_H }}>
-        <TableBase />
+      <div style={{ position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: TABLE_H, overflow: lesson ? 'hidden' : 'visible', borderRadius: lesson ? 28 : 0 }}>
+        <div
+          style={{
+            position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
+            transform: `translate(${540 - cam.fx * cam.s}px, ${TABLE_H / 2 - cam.fy * cam.s}px) scale(${cam.s})`,
+          }}
+        >
+          <TableBase />
+          {tl.steps.map(({ step, from, dur }, i) => {
+            const lead = i === 0 ? INTRO : 0;
+            return (
+              <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
+                <StepTable step={step} />
+              </Sequence>
+            );
+          })}
+        </div>
       </div>
       {tl.steps.map(({ step, from, dur, voiceSec }, i) => {
         const lead = i === 0 ? INTRO : 0;
         return (
           <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
-            <StepLayer step={step} isHook={i === 0} revealSec={voiceSec ?? step.seconds * 0.7} />
+            <StepUi step={step} isHook={i === 0} lesson={lesson} revealSec={voiceSec ?? step.seconds * 0.7} />
           </Sequence>
         );
       })}

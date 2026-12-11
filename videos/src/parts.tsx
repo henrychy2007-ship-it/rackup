@@ -215,3 +215,65 @@ export const TierChip: React.FC<{ tier: Tier; size: number; lit?: number }> = ({
     </div>
   );
 };
+
+/** Lesson format: red chapter tag on the left, "LESSON 02 · 1/4" on the right. */
+export const ChapterRow: React.FC<{ chapter: string; lesson: number; index: number; count: number; accent: string }> = ({ chapter, lesson, index, count, accent }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: font.body, fontWeight: 800, fontSize: 30, letterSpacing: 4 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, color: c.text }}>
+      <div style={{ width: 18, height: 18, background: accent, borderRadius: 3 }} />
+      <span style={{ color: accent === c.bad ? c.text : accent }}>{chapter}</span>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: c.muted, marginRight: 114 }}>
+      <RackMark size={34} />
+      <span>LESSON {String(lesson).padStart(2, '0')}</span>
+      <span style={{ color: c.dim }}>{index + 1}/{count}</span>
+    </div>
+  </div>
+);
+
+/** Lesson format: big condensed headline; *words* take the accent colour. Springs in on each step. */
+export const Headline: React.FC<{ text: string; tone: Tone }> = ({ text, tone }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame, fps, config: { damping: 14, stiffness: 200 } });
+  const parts = text.split(/(\*[^*]+\*)/).filter(Boolean);
+  const len = text.replace(/\*/g, '').length;
+  const size = len <= 18 ? 120 : len <= 30 ? 104 : 90;
+  return (
+    <div
+      style={{
+        fontFamily: font.display, fontSize: size, lineHeight: 1.02, letterSpacing: 1, color: c.text, textTransform: 'uppercase',
+        opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 30}px)`,
+        textShadow: '0 6px 24px rgba(0,0,0,0.6)',
+      }}
+    >
+      {parts.map((p, i) =>
+        p.startsWith('*') ? (
+          <span key={i} style={{ color: toneColor(tone) }}>{p.slice(1, -1)}</span>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </div>
+  );
+};
+
+/** Cited source, shown as a dark card with a red edge. */
+export const SourceCard: React.FC<{ source: NonNullable<Step['source']> }> = ({ source }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame: frame - source.appearAt * fps, fps, config: { damping: 14, stiffness: 180 } });
+  return (
+    <div
+      style={{
+        flex: 1.6, background: 'rgba(5,6,8,0.92)', borderLeft: `10px solid ${c.bad}`, borderRadius: 18,
+        padding: '22px 30px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10,
+        opacity: Math.min(1, k * 1.5), transform: `translateX(${(1 - k) * -40}px)`,
+      }}
+    >
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 24, letterSpacing: 4, color: c.muted }}>SOURCE</div>
+      <div style={{ fontFamily: font.display, fontSize: 52, lineHeight: 1.02, color: c.text }}>{source.title}</div>
+      <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 26, color: c.muted }}>{source.url}</div>
+    </div>
+  );
+};

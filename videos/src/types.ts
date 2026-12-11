@@ -52,9 +52,16 @@ export type Step = {
   headlineTone?: Tone;
   /** Camera close-up: centre on `at` (diamonds) at `scale`x. Eases from the previous step's framing. */
   zoom?: { at: Pt; scale: number };
+  /**
+   * Lesson format: camera shots, hard-cut at `at` seconds into the step.
+   * top = overhead diagram; low = table-level, behind `focus` looking toward `look`; scale zooms in (macro ≈ 2.5+).
+   */
+  shots?: Shot[];
   /** A cited source card in the panel area, e.g. research behind the claim. */
   source?: { title: string; url: string; appearAt: number };
 };
+
+export type Shot = { at: number; view: 'top' | 'low'; focus: Pt; scale: number; look?: Pt; tilt?: number; shooter?: boolean; height?: number };
 
 export type Sfx = 'cue' | 'clack' | 'pocket' | 'rail';
 

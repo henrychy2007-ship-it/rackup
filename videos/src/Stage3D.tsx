@@ -1,0 +1,172 @@
+import React from 'react';
+import { interpolate } from 'remotion';
+
+import { add, R, scale, sub, unit, type Pt } from './geo';
+import { ballsAt, cueAt } from './sim';
+import { BALL_COLORS } from './Table';
+import { c, font } from './theme';
+import type { Step, Tone } from './types';
+
+/** Lesson-format camera: the table plane (in table px) is moved so `f` sits at (540, cy), turned by rot, tilted back by tilt. */
+export type Cam3 = { fx: number; fy: number; s: number; rot: number; tilt: number; cy: number };
+export const VIEW_H = 800;
+export const PERSP = 1100;
+const OX = 540;
+const OY = VIEW_H * 0.3;
+const S = 112;
+const RAIL = 0.42;
+
+/** Screen position (viewport px) and depth scale of a point `h` diamonds above table point p. Null if behind the camera. */
+export function project(cam: Cam3, p: Pt, h = 0): { x: number; y: number; k: number } | null {
+  const px = ((p[0] + RAIL) * S - cam.fx) * cam.s;
+  const py = ((p[1] + RAIL) * S - cam.fy) * cam.s;
+  const r = (cam.rot * Math.PI) / 180;
+  const t = (cam.tilt * Math.PI) / 180;
+  const qx = px * Math.cos(r) - py * Math.sin(r);
+  const qy = px * Math.sin(r) + py * Math.cos(r);
+  const hz = h * S * cam.s;
+  const X = OX + qx;
+  const Y = cam.cy + qy * Math.cos(t) - hz * Math.sin(t);
+  const Z = qy * Math.sin(t) + hz * Math.cos(t);
+  if (PERSP - Z < 60) return null;
+  const k = PERSP / (PERSP - Z);
+  return { x: OX + (X - OX) * k, y: OY + (Y - OY) * k, k };
+}
+
+const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+/** Balls, cue, shooter, ghost letters and tags drawn upright on top of the tilted table. */
+export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: boolean }> = ({ step, t, cam, shooter }) => {
+  const balls = [...ballsAt(step, t).entries()]
+    .filter(([, b]) => b.opacity > 0)
+    .map(([id, b]) => ({ id, b, pr: project(cam, b.p, R * b.scale) }))
+    .filter((x) => x.pr)
+    .sort((a, b) => a.pr!.k - b.pr!.k);
+  const cue = cueAt(step, t);
+  const r0 = R * S * cam.s;
+  const tiltCos = Math.cos((cam.tilt * Math.PI) / 180);
+
+  let cueEl: React.ReactNode = null;
+  let figure: React.ReactNode = null;
+  if (cue) {
+    const dir = unit(sub(cue.tip, cue.butt));
+    const tipP = project(cam, cue.tip, R * 1.1);
+    // The butt can sit behind the camera in a shooter POV: shorten the visible cue until it projects sensibly.
+    const full = Math.hypot(cue.butt[0] - cue.tip[0], cue.butt[1] - cue.tip[1]);
+    let d = full;
+    let buttP = project(cam, cue.butt, 0.75);
+    while ((!buttP || buttP.k > 2.2) && d > 0.6) {
+      d -= 0.2;
+      buttP = project(cam, add(cue.tip, scale(dir, -d)), R * 1.1 + (0.75 - R * 1.1) * (d / full));
+    }
+    const mid = project(cam, add(cue.tip, scale(dir, -Math.min(1.4, d * 0.4))), R * 1.1 + 0.25 * Math.min(1, d / 3.5));
+    if (tipP && buttP && mid) {
+      const seg = (a: typeof tipP, b: typeof tipP, wa: number, wb: number, fill: string, key: string) => {
+        const dx = b!.x - a!.x;
+        const dy = b!.y - a!.y;
+        const L = Math.hypot(dx, dy) || 1;
+        const nx = -dy / L;
+        const ny = dx / L;
+        const A = wa * a!.k * cam.s;
+        const B = wb * b!.k * cam.s;
+        return (
+          <polygon key={key} fill={fill}
+            points={`${a!.x + nx * A},${a!.y + ny * A} ${b!.x + nx * B},${b!.y + ny * B} ${b!.x - nx * B},${b!.y - ny * B} ${a!.x - nx * A},${a!.y - ny * A}`} />
+        );
+      };
+      cueEl = (
+        <g opacity={cue.opacity}>
+          {seg(tipP, mid, 4, 6, '#E6CF9E', 'shaft')}
+          {seg(mid, buttP, 6, 11, '#3B2416', 'butt')}
+          {seg(tipP, tipP && { x: tipP.x + (mid.x - tipP.x) * 0.04, y: tipP.y + (mid.y - tipP.y) * 0.04, k: tipP.k }, 4, 4, '#2F6FDB', 'tip')}
+        </g>
+      );
+      if (shooter) {
+        // A stylised player: bridge hand on the cloth, head down over the cue, shoulders behind it.
+        const bridge = project(cam, add(cue.tip, scale(dir, -0.45)), 0.05);
+        const head = project(cam, add(cue.tip, scale(dir, -1.9)), 0.95);
+        const torso = project(cam, add(cue.tip, scale(dir, -3.0)), 0.9);
+        const shoulder = project(cam, add(cue.tip, scale(dir, -2.4)), 0.85);
+        const body = '#2A2E35';
+        figure = (
+          <g>
+            {torso && <ellipse cx={torso.x} cy={torso.y} rx={1.1 * S * cam.s * torso.k} ry={0.8 * S * cam.s * torso.k} fill={body} />}
+            {shoulder && bridge && (
+              <line x1={shoulder.x} y1={shoulder.y} x2={bridge.x} y2={bridge.y} stroke={body} strokeWidth={0.32 * S * cam.s * bridge.k} strokeLinecap="round" />
+            )}
+            {head && (
+              <>
+                <circle cx={head.x} cy={head.y} r={0.42 * S * cam.s * head.k} fill="#3A2A20" />
+                <circle cx={head.x} cy={head.y} r={0.42 * S * cam.s * head.k} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={4} />
+              </>
+            )}
+            {bridge && <ellipse cx={bridge.x} cy={bridge.y} rx={0.2 * S * cam.s * bridge.k} ry={0.12 * S * cam.s * bridge.k} fill="#C99A76" />}
+          </g>
+        );
+      }
+    }
+  }
+
+  return (
+    <svg width={1080} height={VIEW_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+      <defs>
+        <radialGradient id="shade" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.65)" />
+          <stop offset="35%" stopColor="rgba(255,255,255,0)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.45)" />
+        </radialGradient>
+      </defs>
+      {step.ghosts?.map((g, i) => {
+        if (!g.label) return null;
+        const k = interpolate(t, [g.appearAt ?? 0, (g.appearAt ?? 0) + 0.35], [0, 1], clamp);
+        const p = project(cam, g.at, 0.3);
+        if (!p || k <= 0) return null;
+        const fs = 64 * Math.min(2.2, p.k * cam.s);
+        return (
+          <text key={`g${i}`} x={p.x} y={p.y} textAnchor="middle" fontFamily={font.display} fontSize={fs * k} fill={toneColor(g.tone)}
+            stroke="#0B0C0E" strokeWidth={5} paintOrder="stroke">
+            {g.label}
+          </text>
+        );
+      })}
+      {balls.map(({ id, b, pr }) => {
+        const p = pr!;
+        const ground = project(cam, b.p, 0);
+        const r = r0 * p.k * b.scale;
+        const n = id === 'cue' ? 0 : Number(id);
+        const base = n === 0 ? '#F8F7F2' : BALL_COLORS[n > 8 ? n - 8 : n] ?? '#999';
+        return (
+          <g key={id} opacity={b.opacity}>
+            {ground && <ellipse cx={ground.x + r * 0.15} cy={ground.y + r * 0.1 * tiltCos} rx={r * 1.05} ry={r * Math.max(0.35, tiltCos)} fill="rgba(0,0,0,0.45)" />}
+            <circle cx={p.x} cy={p.y} r={r} fill={base} />
+            {n > 0 && (
+              <>
+                <circle cx={p.x} cy={p.y - r * 0.05} r={r * 0.46} fill="#FFF" />
+                <text x={p.x} y={p.y + r * 0.17} textAnchor="middle" fontFamily={font.body} fontWeight={800} fontSize={r * 0.62} fill="#111">{n}</text>
+              </>
+            )}
+            {n === 0 && <circle cx={p.x + r * 0.25} cy={p.y + r * 0.05} r={r * 0.13} fill="#E11D48" />}
+            <circle cx={p.x} cy={p.y} r={r} fill="url(#shade)" />
+          </g>
+        );
+      })}
+      {figure}
+      {cueEl}
+      {step.labels?.map((l, i) => {
+        const k = interpolate(t, [l.appearAt, l.appearAt + 0.3], [0, 1], clamp);
+        const p = project(cam, l.at, 0.15);
+        if (!p || k <= 0) return null;
+        const fs = 38;
+        const w = l.text.length * fs * 0.5 + 34;
+        const col = toneColor(l.tone ?? 'gold');
+        return (
+          <g key={`l${i}`} transform={`translate(${p.x} ${p.y - 40}) scale(${k})`}>
+            <rect x={-w / 2} y={-30} width={w} height={54} rx={8} fill="rgba(7,8,10,0.85)" stroke={col} strokeWidth={3} />
+            <text y={11} textAnchor="middle" fontFamily={font.display} fontSize={fs} fill={col} letterSpacing={2}>{l.text}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};

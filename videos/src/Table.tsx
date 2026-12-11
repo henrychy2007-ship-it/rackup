@@ -17,7 +17,7 @@ const px = (p: Pt) => [(p[0] + RAIL) * S, (p[1] + RAIL) * S] as const;
 const toneColor = (t: Tone | 'cue' | 'object' | undefined) =>
   t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' || t === 'object' ? c.objectPath : t === 'cue' ? c.cuePath : c.text;
 
-const BALL_COLORS: Record<number, string> = {
+export const BALL_COLORS: Record<number, string> = {
   1: '#F5C518', 2: '#2563EB', 3: '#DC2626', 4: '#7C3AED', 5: '#F97316', 6: '#16A34A', 7: '#7F1D1D', 8: '#111111',
 };
 
@@ -109,7 +109,7 @@ const CueStick: React.FC<{ tip: Pt; butt: Pt; opacity: number }> = ({ tip, butt,
 };
 
 /** One step's moving parts, drawn over TableBase. `t` is seconds into the step. */
-export const TableScene: React.FC<{ step: Step; t: number }> = ({ step, t }) => {
+export const TableScene: React.FC<{ step: Step; t: number; flat?: boolean }> = ({ step, t, flat }) => {
   const balls = ballsAt(step, t);
   const cue = cueAt(step, t);
   return (
@@ -160,7 +160,7 @@ export const TableScene: React.FC<{ step: Step; t: number }> = ({ step, t }) => 
         return (
           <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
             <circle r={R * S * (g.label ? 1.6 : 1)} fill="rgba(0,0,0,0.25)" stroke={col} strokeWidth={4} strokeDasharray="8 6" />
-            {g.label && (
+            {g.label && !flat && (
               <text y={R * S * 0.6} textAnchor="middle" fontFamily={font.display} fontSize={R * S * 1.7} fill={col}>
                 {g.label}
               </text>
@@ -168,9 +168,9 @@ export const TableScene: React.FC<{ step: Step; t: number }> = ({ step, t }) => 
           </g>
         );
       })}
-      {[...balls.entries()].map(([id, b]) => (b.opacity > 0 ? <Ball key={id} id={id} p={b.p} k={b.scale} opacity={b.opacity} /> : null))}
-      {cue && <CueStick {...cue} />}
-      {step.labels?.map((l, i) => {
+      {!flat && [...balls.entries()].map(([id, b]) => (b.opacity > 0 ? <Ball key={id} id={id} p={b.p} k={b.scale} opacity={b.opacity} /> : null))}
+      {!flat && cue && <CueStick {...cue} />}
+      {!flat && step.labels?.map((l, i) => {
         const k = interpolate(t, [l.appearAt, l.appearAt + 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.back(2.2)) });
         if (k <= 0) return null;
         const [x, y] = px(l.at);

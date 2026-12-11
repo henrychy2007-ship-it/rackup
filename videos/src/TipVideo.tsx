@@ -6,7 +6,9 @@ import { Caption, ChapterRow, ContactCard, Headline, Progress, RackMark, ResultC
 import { TABLE_H, TABLE_W, TableBase, TableScene } from './Table';
 import { c, font, tierMetal, type Tier } from './theme';
 import { animEnd, sfxEvents } from './sim';
-import type { Step, Tip } from './types';
+import type { Shot, Step, Tip } from './types';
+import type { Pt } from './geo';
+import { Stage3D, VIEW_H, type Cam3 } from './Stage3D';
 import { voiceFor } from './voice';
 
 loadFont({ family: 'Anton', url: staticFile('fonts/Anton.woff2') });
@@ -51,6 +53,9 @@ const PANEL_TOP = TABLE_TOP + TABLE_H + 26;
 const PANEL_H = 236;
 const CAPTION_TOP = PANEL_TOP + PANEL_H + 24;
 const LOOP_FADE = 7;
+// Lesson format: a tall full-bleed camera viewport; cards overlay its bottom edge.
+const L_PANEL_TOP = TABLE_TOP + VIEW_H - PANEL_H - 18;
+const L_CAPTION_TOP = TABLE_TOP + VIEW_H + 22;
 
 /** Fades a step's layer in over a few frames so cuts between steps don't pop. */
 const FadeIn: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => {
@@ -58,14 +63,20 @@ const FadeIn: React.FC<{ children: React.ReactNode; style?: React.CSSProperties 
   return <div style={{ position: 'absolute', opacity: interpolate(frame, [0, 6], [0, 1], { extrapolateRight: 'clamp' }), ...style }}>{children}</div>;
 };
 
-const StepTable: React.FC<{ step: Step }> = ({ step }) => {
+const StepTable: React.FC<{ step: Step; flat?: boolean }> = ({ step, flat }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
     <FadeIn style={{ left: 0, top: 0, width: TABLE_W, height: TABLE_H }}>
-      <TableScene step={step} t={frame / fps} />
+      <TableScene step={step} t={frame / fps} flat={flat} />
     </FadeIn>
   );
+};
+
+const StepStage: React.FC<{ step: Step; cam: Cam3; shooter: boolean }> = ({ step, cam, shooter }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return <Stage3D step={step} t={frame / fps} cam={cam} shooter={shooter} />;
 };
 
 const StepUi: React.FC<{ step: Step; revealSec: number; isHook: boolean; lesson: boolean }> = ({ step, revealSec, isHook, lesson }) => (
@@ -80,13 +91,19 @@ const StepUi: React.FC<{ step: Step; revealSec: number; isHook: boolean; lesson:
         <Headline text={step.headline} tone={step.headlineTone ?? 'bad'} />
       </div>
     )}
-    <FadeIn style={{ left: 48, right: SAFE_RIGHT, top: PANEL_TOP, height: PANEL_H, display: 'flex', gap: 20 }}>
+    <FadeIn
+      style={
+        lesson
+          ? { left: 36, width: 860, top: TABLE_TOP + 20, height: PANEL_H, display: 'flex', gap: 20, transform: 'scale(0.62)', transformOrigin: '0 0' }
+          : { left: 48, right: SAFE_RIGHT, top: PANEL_TOP, height: PANEL_H, display: 'flex', gap: 20 }
+      }
+    >
       {step.source && <SourceCard source={step.source} />}
-      {step.contact && !step.result2 && !step.source && <ContactCard contact={step.contact} />}
+      {step.contact && !step.result2 && !step.source && !lesson && <ContactCard contact={step.contact} />}
       {step.result && <ResultCard result={step.result} />}
       {step.result2 && <ResultCard result={step.result2} />}
     </FadeIn>
-    <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: CAPTION_TOP }}>
+    <div style={{ position: 'absolute', left: 48, right: SAFE_RIGHT, top: lesson ? L_CAPTION_TOP : CAPTION_TOP }}>
       <Caption text={step.caption} revealSec={revealSec} />
     </div>
   </>
@@ -101,6 +118,28 @@ const CAM_EASE = 14;
 const clampT = (t: number, size: number, view: number) => (size <= view ? t : Math.min(0, Math.max(view - size, t)));
 const camX = (k: Cam) => (k.s === 1 && k.fx === TABLE_W / 2 ? (1080 - TABLE_W) / 2 : clampT(540 - k.fx * k.s, TABLE_W * k.s, 1080));
 const camY = (k: Cam) => clampT(TABLE_H / 2 - k.fy * k.s, TABLE_H * k.s, TABLE_H);
+
+/** 3D shot camera for the lesson format: hard cuts, with a slow push-in during each shot. */
+const tpx = (p: Pt) => [(p[0] + 0.42) * 112, (p[1] + 0.42) * 112] as const;
+function shotCam(shot: Shot, sinceCut: number): Cam3 {
+  const [fx, fy] = tpx(shot.focus);
+  const push = 1 + 0.05 * Math.min(1, sinceCut / 3);
+  if (shot.view === 'top') return { fx, fy, s: shot.scale * push, rot: 0, tilt: 0, cy: VIEW_H / 2 };
+  const look = shot.look ?? [4, 2];
+  const ang = (Math.atan2(look[1] - shot.focus[1], look[0] - shot.focus[0]) * 180) / Math.PI;
+  return { fx, fy, s: shot.scale * push, rot: -90 - ang, tilt: shot.tilt ?? 66, cy: VIEW_H * (shot.height ?? 0.74) };
+}
+function cam3At(tl: Timeline, frame: number, fps: number): { cam: Cam3; cutAt: number; shooter: boolean } {
+  let cur: { shot: Shot; start: number } | null = null;
+  for (const { step, from } of tl.steps) {
+    for (const sh of step.shots ?? []) {
+      const start = from + Math.round(sh.at * fps);
+      if (frame >= start || !cur) cur = { shot: sh, start: Math.min(start, frame) };
+    }
+  }
+  if (!cur) return { cam: { fx: TABLE_W / 2, fy: TABLE_H / 2, s: 1, rot: 0, tilt: 0, cy: VIEW_H / 2 }, cutAt: 0, shooter: false };
+  return { cam: shotCam(cur.shot, (frame - cur.start) / fps), cutAt: cur.start, shooter: !!cur.shot.shooter };
+}
 
 function camAt(tl: Timeline, frame: number): Cam {
   let prev: Cam = camOf(tl.steps[0]!.step);
@@ -180,6 +219,8 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
   const curIdx = tl.steps.reduce((acc, s, i) => (frame >= s.from ? i : acc), 0);
   const curStep = tl.steps[curIdx]?.step;
   const cam = camAt(tl, frame);
+  const { cam: c3, cutAt, shooter } = cam3At(tl, frame, fps);
+  const flash = cutAt === 0 ? 0 : interpolate(frame - cutAt, [0, 4], [0.3, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c.bg} 0%, ${c.bgDeep} 100%)`, color: c.text }}>
       <div style={{ position: 'absolute', top: 130, left: 48, right: 48 }}>
@@ -225,13 +266,48 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
           {tip.title}
         </div>
       )}
-      <div style={{ position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: TABLE_H, overflow: lesson ? 'hidden' : 'visible', borderRadius: lesson ? 28 : 0 }}>
+      {lesson ? (
         <div
           style={{
-            position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
-            transform: `translate(${camX(cam)}px, ${camY(cam)}px) scale(${cam.s})`,
+            position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: VIEW_H, overflow: 'hidden',
+            background: 'radial-gradient(ellipse at 50% 60%, #15181D 0%, #07080A 75%)', perspective: 1100, perspectiveOrigin: '540px 240px',
           }}
         >
+          <div
+            style={{
+              position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
+              transform: `translate(540px, ${c3.cy}px) rotateX(${c3.tilt}deg) rotateZ(${c3.rot}deg) scale(${c3.s}) translate(${-c3.fx}px, ${-c3.fy}px)`,
+            }}
+          >
+          <TableBase />
+          {tl.steps.map(({ step, from, dur }, i) => {
+            const lead = i === 0 ? INTRO : 0;
+            return (
+              <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
+                <StepTable step={step} flat />
+              </Sequence>
+            );
+          })}
+          </div>
+          {tl.steps.map(({ step, from, dur }, i) => {
+            const lead = i === 0 ? INTRO : 0;
+            return (
+              <Sequence key={i} from={from - lead} durationInFrames={dur + lead} layout="none">
+                <StepStage step={step} cam={c3} shooter={shooter} />
+              </Sequence>
+            );
+          })}
+          <AbsoluteFill style={{ background: '#fff', opacity: flash }} />
+          <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(7,8,10,0.55) 0%, rgba(7,8,10,0) 18%, rgba(7,8,10,0) 70%, rgba(7,8,10,0.6) 100%)' }} />
+        </div>
+      ) : (
+        <div style={{ position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: TABLE_H }}>
+          <div
+            style={{
+              position: 'absolute', left: 0, top: 0, width: TABLE_W, height: TABLE_H, transformOrigin: '0 0',
+              transform: `translate(${camX(cam)}px, ${camY(cam)}px) scale(${cam.s})`,
+            }}
+          >
           <TableBase />
           {tl.steps.map(({ step, from, dur }, i) => {
             const lead = i === 0 ? INTRO : 0;
@@ -241,8 +317,9 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
               </Sequence>
             );
           })}
+          </div>
         </div>
-      </div>
+      )}
       {tl.steps.map(({ step, from, dur, voiceSec }, i) => {
         const lead = i === 0 ? INTRO : 0;
         return (

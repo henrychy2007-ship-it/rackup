@@ -14,6 +14,13 @@ const quiz = [
 const s = shot(1.0);
 const play = [s.cueToContact, s.objectMove, ...curveMoves('cue', contact, add(contact, scale(tan, 0.35)), followEnd, 1.3, 1.5)];
 const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const back = add(cb, scale(aimDir, -1));
+const sh = {
+  pov: (at: number, scale = 2.3) => ({ at, view: 'low' as const, focus: cb, look: contact, scale, shooter: true, height: 0.64 }),
+  face: (at: number, scale = 1.9) => ({ at, view: 'low' as const, focus: cb, look: back, scale, shooter: true, height: 0.6, tilt: 70 }),
+  top: (at: number, focus: Pt, scale = 1) => ({ at, view: 'top' as const, focus, scale }),
+  low: (at: number, focus: Pt, look: Pt, scale = 2.2) => ({ at, view: 'low' as const, focus, look, scale }),
+};
 const box = { from: add(followEnd, [-0.45, -0.4]) as Pt, to: add(followEnd, [0.45, 0.4]) as Pt };
 
 export const callItHalfBall: Tip = {
@@ -26,6 +33,7 @@ export const callItHalfBall: Tip = {
   steps: [
     {
       chapter: 'THE PROBLEM',
+      shots: [sh.pov(0), sh.face(1.4), sh.top(2.6, [4.6, 2])],
       headline: 'WHERE DOES THE WHITE *GO*?',
       label: 'CALL IT',
       caption: 'Half-ball cut, rolling cue ball. *A, B or C?*',
@@ -40,6 +48,7 @@ export const callItHalfBall: Tip = {
     },
     {
       chapter: 'THE MISTAKE',
+      shots: [sh.top(0, contact, 2.4), sh.low(1.9, contact, stunEnd)],
       headline: 'MOST PLAYERS SAY *A*.',
       label: 'THE MISTAKE',
       caption: 'Straight down the *tangent line*? Only with *stun*.',
@@ -54,6 +63,7 @@ export const callItHalfBall: Tip = {
     },
     {
       chapter: 'THE PROOF',
+      shots: [sh.pov(0), sh.top(1.5, mid(contact, followEnd), 1.6), sh.low(3.2, contact, followEnd)],
       headline: 'IT BENDS *30°*.',
       headlineTone: 'good',
       label: 'THE PROOF',
@@ -74,6 +84,7 @@ export const callItHalfBall: Tip = {
     },
     {
       chapter: 'THE FIX',
+      shots: [sh.top(0, add(contact, scale(followDir, 0.6)), 1.9), sh.low(2.8, contact, followEnd)],
       headline: 'MAKE A *PEACE SIGN*.',
       headlineTone: 'good',
       label: 'THE FIX',
@@ -93,6 +104,8 @@ export const callItHalfBall: Tip = {
     },
     {
       chapter: 'RACKUP DRILL · GOLD',
+      shots: [sh.face(0), sh.pov(0.95, 1.9), sh.top(2.4, [5, 2], 1.0)],
+      labels: [{ text: 'SHOT 7/10', at: add(cb, [0, 0.55]), tone: 'gold', appearAt: 0.1 }],
       headline: 'NOW *SCORE* IT.',
       headlineTone: 'good',
       label: 'RACKUP DRILL',

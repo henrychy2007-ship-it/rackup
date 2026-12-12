@@ -156,24 +156,48 @@
     "speed": 1.15,
     "lines": [
       {
-        "text": "You scratched on the eight. Did you lose? Not always.",
-        "seconds": 2.86
+        "text": "You’re on the eight. And you scratch.",
+        "seconds": 1.65
       },
       {
-        "text": "If the eight goes in and you scratch, that’s a loss under every rule set.",
-        "seconds": 3.82
+        "text": "Half the bar says you lost. The other half says ball in hand.",
+        "seconds": 3.47
       },
       {
-        "text": "Miss it and scratch. Under WPA and BCA rules, that’s only a foul. Ball in hand. In APA it’s still a loss.",
-        "seconds": 8.16
+        "text": "Rule one. The eight goes in and you scratch? That’s a loss, everywhere.",
+        "seconds": 3.64
       },
       {
-        "text": "Bar rules? Agree on this before you break. Which rules do you play? Comment.",
-        "seconds": 4.12
+        "text": "Rule two. You miss the eight and scratch. That’s where the rules split.",
+        "seconds": 3.6
+      },
+      {
+        "text": "World rules, WPA and BCA: only a foul, ball in hand. APA league: it’s a loss.",
+        "seconds": 6.45
+      },
+      {
+        "text": "The fix: agree on the rules before you break. Ten seconds saves the argument.",
+        "seconds": 4.7
+      },
+      {
+        "text": "Even better? Don’t scratch. On a straight eight, stop the cue ball dead.",
+        "seconds": 3.81
+      },
+      {
+        "text": "RackUp drill. Ten straight eight-balls, stop the white dead. How many stop?",
+        "seconds": 4.27
+      },
+      {
+        "text": "That’s lesson four. Five is tomorrow.",
+        "seconds": 2.27
+      },
+      {
+        "text": "Your turn. Where you play, is it a loss or ball in hand? Comment it.",
+        "seconds": 3.78
       },
       {
         "text": "Follow, and join the waitlist in bio.",
-        "seconds": 2.15
+        "seconds": 2.11
       }
     ]
   },

@@ -100,6 +100,14 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
   return (
     <g>
       <defs>
+        <filter id="felt" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves={2} seed={4} />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0" />
+        </filter>
+        <radialGradient id="lamp" cx="50%" cy="45%" r="60%">
+          <stop offset="0%" stopColor="rgba(255,250,220,0.16)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.22)" />
+        </radialGradient>
         <linearGradient id="clothV" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={c.clothDark} />
           <stop offset="45%" stopColor={c.cloth} />
@@ -109,6 +117,13 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
       {rail && <path d={rail} fill="#101215" stroke={c.railEdge} strokeWidth={3} />}
       {cushion && <path d={cushion} fill={c.cushion} />}
       {cloth && <path d={cloth} fill={cam.tilt > 0 ? 'url(#clothV)' : c.cloth} />}
+      {cloth && (
+        <>
+          <clipPath id="clothClip"><path d={cloth} /></clipPath>
+          <rect x={0} y={0} width={1080} height={VIEW_H} clipPath="url(#clothClip)" filter="url(#felt)" opacity={0.5} />
+          <path d={cloth} fill="url(#lamp)" />
+        </>
+      )}
       {sights.map((p, i) => {
         const v = camPt(cam, p);
         if (v.Z > ZMAX) return null;
@@ -152,6 +167,75 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
 
 const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+const SKIN = '#C8946E';
+const SKIN_D = '#9C6B4C';
+const SHIRT = '#1E2530';
+const SLEEVE = '#252D3A';
+const HAIR = '#17120F';
+
+/** A right-handed player bent over the shot, built from projected 3D joints so it holds up from any camera angle. */
+const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => number }> = ({ cam, tip, dir, cueH }) => {
+  const right: Pt = [-dir[1], dir[0]];
+  const at = (along: number, side: number): Pt => add(add(tip, scale(dir, -along)), scale(right, side));
+  const P = (along: number, side: number, h: number) => project(cam, at(along, side), h);
+  const px = (w: number, k: number) => w * S * cam.s * k;
+  const ok = (p: ReturnType<typeof project>) => p && p.k < 2.4;
+  type J = [number, number, number];
+  const parts: { k: number; el: React.ReactNode }[] = [];
+  const limb = (a: J, b: J, w: number, fill: string, key: string) => {
+    // Walk the far end toward the near one until both ends sit in front of the camera.
+    let A = P(...a);
+    let B = P(...b);
+    if (!ok(A) && !ok(B)) return;
+    let u = 0;
+    while (!ok(B) && u < 1) { u += 0.1; B = P(b[0] + (a[0] - b[0]) * u, b[1] + (a[1] - b[1]) * u, b[2] + (a[2] - b[2]) * u); }
+    u = 0;
+    while (!ok(A) && u < 1) { u += 0.1; A = P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u); }
+    if (!A || !B) return;
+    const k = (A.k + B.k) / 2;
+    parts.push({ k, el: (
+      <g key={key}>
+        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="rgba(0,0,0,0.35)" strokeWidth={px(w, k) + 6} strokeLinecap="round" />
+        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={fill} strokeWidth={px(w, k)} strokeLinecap="round" />
+        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="rgba(255,255,255,0.10)" strokeWidth={px(w, k) * 0.25} strokeLinecap="round" transform={`translate(${-px(w, k) * 0.25} ${-px(w, k) * 0.25})`} />
+      </g>
+    ) });
+  };
+  const blob = (c0: J, r: number, fill: string, key: string, ry = 1) => {
+    const p = P(...c0);
+    if (!ok(p)) return;
+    parts.push({ k: p!.k, el: <ellipse key={key} cx={p!.x} cy={p!.y} rx={px(r, p!.k)} ry={px(r * ry, p!.k)} fill={fill} /> });
+  };
+  const lS: J = [2.3, -0.5, 0.82];
+  const rS: J = [2.5, 0.55, 0.9];
+  // Torso as a shaded quad between the shoulders and hips.
+  const quad = [lS, rS, [3.9, 0.42, 0.78] as J, [3.8, -0.4, 0.72] as J].map((j) => P(...j));
+  if (quad.every(ok)) {
+    const k = quad.reduce((n, q) => n + q!.k, 0) / 4;
+    parts.push({ k: k - 0.01, el: (
+      <path key="torso" d={`M${quad.map((q) => `${q!.x},${q!.y}`).join(' L')} Z`} fill="url(#shirt)" stroke="rgba(255,255,255,0.12)" strokeWidth={3} strokeLinejoin="round" />
+    ) });
+  }
+  limb(lS, rS, 0.3, SHIRT, 'yoke');
+  // Bridge arm and hand.
+  limb(lS, [1.3, -0.45, 0.33], 0.21, SLEEVE, 'lUpper');
+  limb([1.3, -0.45, 0.33], [0.62, -0.12, 0.07], 0.14, SKIN, 'lFore');
+  blob([0.48, -0.02, 0.05], 0.13, SKIN_D, 'palm', 0.7);
+  for (let f = 0; f < 4; f++) limb([0.48, -0.08 + f * 0.05, 0.05], [0.24, -0.16 + f * 0.09, 0.01], 0.045, SKIN, `f${f}`);
+  limb([0.5, 0.06, 0.06], [0.36, 0.05, 0.1], 0.05, SKIN, 'thumb');
+  // Cue arm hangs straight down to the grip.
+  limb(rS, [2.95, 0.55, 1.3], 0.22, SLEEVE, 'rUpper');
+  limb([2.95, 0.55, 1.3], [3.55, 0.04, cueH(3.55) + 0.06], 0.15, SKIN, 'rFore');
+  blob([3.58, 0.03, cueH(3.58)], 0.11, SKIN_D, 'grip', 1.2);
+  // Head down over the cue: neck, face, hair, ear.
+  limb([2.2, 0, 0.84], [1.98, 0, 0.8], 0.16, SKIN_D, 'neck');
+  blob([1.8, 0, 0.78], 0.27, SKIN, 'face', 1.12);
+  blob([1.9, 0, 0.9], 0.27, HAIR, 'hair', 0.9);
+  blob([1.95, 0.25, 0.8], 0.06, SKIN_D, 'ear', 1.4);
+  parts.sort((x, y) => x.k - y.k);
+  return <g>{parts.map((p) => p.el)}</g>;
+};
 
 /** Balls, cue, shooter, ghost letters and tags drawn upright on top of the tilted table. */
 export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: boolean }> = ({ step, t, cam, shooter }) => {
@@ -199,29 +283,7 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
           {seg(tipP, tipP && { x: tipP.x + (mid.x - tipP.x) * 0.04, y: tipP.y + (mid.y - tipP.y) * 0.04, k: tipP.k }, 4, 4, '#2F6FDB', 'tip')}
         </g>
       );
-      if (shooter) {
-        // A stylised player: bridge hand on the cloth, head down over the cue, shoulders behind it.
-        const bridge = project(cam, add(cue.tip, scale(dir, -0.45)), 0.05);
-        const head = project(cam, add(cue.tip, scale(dir, -1.9)), 0.95);
-        const torso = project(cam, add(cue.tip, scale(dir, -3.0)), 0.9);
-        const shoulder = project(cam, add(cue.tip, scale(dir, -2.4)), 0.85);
-        const body = '#2A2E35';
-        figure = (
-          <g>
-            {torso && <ellipse cx={torso.x} cy={torso.y} rx={1.1 * S * cam.s * torso.k} ry={0.8 * S * cam.s * torso.k} fill={body} />}
-            {shoulder && bridge && (
-              <line x1={shoulder.x} y1={shoulder.y} x2={bridge.x} y2={bridge.y} stroke={body} strokeWidth={0.32 * S * cam.s * bridge.k} strokeLinecap="round" />
-            )}
-            {head && (
-              <>
-                <circle cx={head.x} cy={head.y} r={0.42 * S * cam.s * head.k} fill="#3A2A20" />
-                <circle cx={head.x} cy={head.y} r={0.42 * S * cam.s * head.k} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={4} />
-              </>
-            )}
-            {bridge && <ellipse cx={bridge.x} cy={bridge.y} rx={0.2 * S * cam.s * bridge.k} ry={0.12 * S * cam.s * bridge.k} fill="#C99A76" />}
-          </g>
-        );
-      }
+      if (shooter) figure = <Player cam={cam} tip={cue.tip} dir={dir} cueH={(a: number) => R * 1.1 + (0.75 - R * 1.1) * Math.min(1, a / full)} />;
     }
   }
 
@@ -229,6 +291,11 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
     <svg width={1080} height={VIEW_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
       <FlatLayer step={step} t={t} cam={cam} />
       <defs>
+        <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2B3442" />
+          <stop offset="100%" stopColor="#11151B" />
+        </linearGradient>
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
         <radialGradient id="shade" cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="rgba(255,255,255,0.65)" />
           <stop offset="35%" stopColor="rgba(255,255,255,0)" />
@@ -256,7 +323,7 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
         const base = n === 0 ? '#F8F7F2' : BALL_COLORS[n > 8 ? n - 8 : n] ?? '#999';
         return (
           <g key={id} opacity={b.opacity}>
-            {ground && <ellipse cx={ground.x + r * 0.15} cy={ground.y + r * 0.1 * tiltCos} rx={r * 1.05} ry={r * Math.max(0.35, tiltCos)} fill="rgba(0,0,0,0.45)" />}
+            {ground && <ellipse cx={ground.x + r * 0.15} cy={ground.y + r * 0.1 * tiltCos} rx={r * 1.05} ry={r * Math.max(0.35, tiltCos)} fill="rgba(0,0,0,0.55)" filter="url(#soft)" />}
             <circle cx={p.x} cy={p.y} r={r} fill={base} />
             {n > 0 && (
               <>
@@ -266,6 +333,8 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
             )}
             {n === 0 && <circle cx={p.x + r * 0.25} cy={p.y + r * 0.05} r={r * 0.13} fill="#E11D48" />}
             <circle cx={p.x} cy={p.y} r={r} fill="url(#shade)" />
+            <ellipse cx={p.x - r * 0.38} cy={p.y - r * 0.42} rx={r * 0.16} ry={r * 0.11} fill="rgba(255,255,255,0.9)" />
+            <circle cx={p.x} cy={p.y} r={r - 1} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
           </g>
         );
       })}

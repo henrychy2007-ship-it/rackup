@@ -64,7 +64,7 @@ export const rulesScratch8: Tip = {
     },
     {
       chapter: 'THE RULE 01/02',
-      headline: '8 IN + SCRATCH = *LOSS*.',
+      headline: '8 IN AND YOU SCRATCH? *LOSS*.',
       label: 'RULE 1',
       caption: '8 in and scratch: loss.',
       voice: 'Rule one. The eight goes in and you scratch? That’s a loss, everywhere.',
@@ -78,7 +78,7 @@ export const rulesScratch8: Tip = {
     },
     {
       chapter: 'THE RULE 02/02',
-      headline: 'MISS + SCRATCH? *IT DEPENDS*.',
+      headline: 'MISS AND SCRATCH? *IT DEPENDS*.',
       label: 'RULE 2',
       caption: 'Miss and scratch: it depends.',
       voice: 'Rule two. You miss the eight and scratch. That’s where the rules split.',

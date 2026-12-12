@@ -237,10 +237,13 @@ export const Headline: React.FC<{ text: string; tone: Tone; revealSec?: number }
   const { fps } = useVideoConfig();
   const words: { w: string; hi: boolean }[] = [];
   let hi = false;
+  let green = false;
   for (const raw of text.split(/\s+/)) {
     if (raw.startsWith('*')) hi = true;
-    words.push({ w: raw.replace(/\*/g, ''), hi });
-    if (raw.endsWith('*') && raw.length > 1) hi = false;
+    if (raw.startsWith('+')) green = true;
+    words.push({ w: raw.replace(/[*+]/g, ''), hi: hi || green, ...(green ? { g: true } : {}) } as { w: string; hi: boolean });
+    if (raw.replace(/[.,?!]+$/, '').endsWith('*') && raw.length > 1) hi = false;
+    if (raw.replace(/[.,?!]+$/, '').endsWith('+') && raw.length > 1) green = false;
   }
   const len = words.reduce((n, w) => n + w.w.length + 1, 0);
   const size = len <= 16 ? 124 : len <= 26 ? 108 : len <= 38 ? 94 : 82;
@@ -253,7 +256,7 @@ export const Headline: React.FC<{ text: string; tone: Tone; revealSec?: number }
         chars += w.length + 1;
         const k = spring({ frame: frame - at, fps, config: { damping: 15, stiffness: 260 } });
         return (
-          <span key={i} style={{ display: 'inline-block', marginRight: '0.22em', color: h ? toneColor(tone) : c.text, opacity: Math.min(1, k * 1.6), transform: `translateY(${(1 - k) * 18}px) scale(${0.92 + 0.08 * k})` }}>
+          <span key={i} style={{ display: 'inline-block', marginRight: '0.22em', color: (words[i] as { g?: boolean }).g ? c.good : h ? toneColor(tone) : c.text, opacity: Math.min(1, k * 1.6), transform: `translateY(${(1 - k) * 18}px) scale(${0.92 + 0.08 * k})` }}>
             {w}
           </span>
         );
@@ -277,6 +280,26 @@ export const CardLayer: React.FC<{ card: NonNullable<Step['card']> }> = ({ card 
     );
   }
   const bg: React.CSSProperties = { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #14171C 0%, #07080A 80%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' };
+  if (card.kind === 'versus') {
+    const side = (d: typeof card.left, i: number) => {
+      const kk = spring({ frame: frame - i * 14, fps, config: { damping: 13, stiffness: 180 } });
+      const col = toneColor(d.tone);
+      return (
+        <div style={{ width: 860, padding: '34px 40px', borderRadius: 22, border: `5px solid ${col}`, background: 'rgba(23,26,31,0.92)', opacity: kk, transform: `translateX(${(1 - kk) * (i ? 80 : -80)}px)` }}>
+          <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 28, letterSpacing: 5, color: c.muted }}>{d.tag}</div>
+          <div style={{ fontFamily: font.display, fontSize: 120, lineHeight: 1, color: col, marginTop: 6 }}>{d.title}</div>
+          <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 38, color: c.text, marginTop: 10 }}>{d.sub}</div>
+        </div>
+      );
+    };
+    return (
+      <div style={{ ...bg, gap: 30 }}>
+        {side(card.left, 0)}
+        <div style={{ fontFamily: font.display, fontSize: 56, color: c.muted }}>VS</div>
+        {side(card.right, 1)}
+      </div>
+    );
+  }
   if (card.kind === 'word') {
     return (
       <div style={bg}>

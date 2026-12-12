@@ -66,7 +66,8 @@ export type Step = {
 export type Card =
   | { kind: 'word'; small: string; big: string; sub?: string }
   | { kind: 'series'; title: string; items: { n: number; name: string; state: 'done' | 'this' | 'next' }[] }
-  | { kind: 'number'; n: string };
+  | { kind: 'number'; n: string }
+  | { kind: 'versus'; left: { tag: string; title: string; sub: string; tone: Tone }; right: { tag: string; title: string; sub: string; tone: Tone } };
 
 export type Shot = { at: number; view: 'top' | 'low'; focus: Pt; scale: number; look?: Pt; tilt?: number; shooter?: boolean; height?: number };
 

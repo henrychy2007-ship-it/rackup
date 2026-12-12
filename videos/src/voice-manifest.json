@@ -94,64 +94,60 @@
     "speed": 1.15,
     "lines": [
       {
-        "text": "Slow cut shot. Your aim is perfect.",
-        "seconds": 2.3
+        "text": "Slow cut. Perfect aim.",
+        "seconds": 1.46
       },
       {
-        "text": "And it still rattles the jaw. Thick.",
-        "seconds": 1.94
+        "text": "Still rattles the jaw. Thick.",
+        "seconds": 1.72
       },
       {
-        "text": "Watch it again. Your aim was never the problem.",
-        "seconds": 2.66
+        "text": "Your aim was never the problem.",
+        "seconds": 1.69
       },
       {
-        "text": "Doctor Dave Alciatore at Colorado State filmed this with a high-speed camera.",
-        "seconds": 4.54
+        "text": "Doctor Dave filmed this at high speed.",
+        "seconds": 2.04
       },
       {
-        "text": "At contact the balls grip for a split second, and the cue ball drags the object ball with it.",
-        "seconds": 5.48
+        "text": "At contact the balls grip, and the cue ball drags the object ball with it.",
+        "seconds": 4.35
       },
       {
-        "text": "On a slow cut it can be several degrees. That’s the jaw, not the pocket.",
-        "seconds": 3.99
+        "text": "It’s called throw.",
+        "seconds": 1
       },
       {
-        "text": "It’s called throw. Cut-induced throw.",
-        "seconds": 2.12
+        "text": "One. Aim a touch thinner.",
+        "seconds": 1.14
       },
       {
-        "text": "Fix one. Aim a touch thinner than the ghost ball.",
-        "seconds": 2.64
+        "text": "Two. Hit it firmer. Slow shots throw most.",
+        "seconds": 2.54
       },
       {
-        "text": "Fix two. Hit it firmer. Slow shots throw the most.",
-        "seconds": 3.09
+        "text": "Three. Roll the cue ball. Follow throws less.",
+        "seconds": 2.65
       },
       {
-        "text": "Fix three. Roll the cue ball. Follow throws less than stun.",
-        "seconds": 3.43
+        "text": "The mistake? Changing your aim every shot.",
+        "seconds": 2.23
       },
       {
-        "text": "The mistake? Blaming your aim, and changing it every single shot.",
-        "seconds": 3.47
+        "text": "RackUp drill. Ten slow cuts, a touch thin. How many drop?",
+        "seconds": 3.56
       },
       {
-        "text": "Score it RackUp style. Ten slow cuts, aim a touch thin. How many drop clean?",
-        "seconds": 4.71
+        "text": "That’s lesson three. Four is tomorrow.",
+        "seconds": 2.24
       },
       {
-        "text": "That’s lesson three. Lesson four drops tomorrow.",
-        "seconds": 2.92
-      },
-      {
-        "text": "Your turn. Do your slow cuts miss thick, or thin? Comment it.",
-        "seconds": 3.2
+        "text": "Your turn. Thick or thin? Comment it.",
+        "seconds": 1.85
       },
       {
         "text": "Follow, and join the waitlist in bio.",
-        "seconds": 2.15
+        "seconds": 2.11
       }
     ]
   },

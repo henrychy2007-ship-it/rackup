@@ -102,21 +102,27 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
       <defs>
         <filter id="felt" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves={2} seed={4} />
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0" />
         </filter>
         <radialGradient id="lamp" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stopColor="rgba(255,250,220,0.16)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.22)" />
+          <stop offset="0%" stopColor="rgba(255,255,235,0.16)" />
+          <stop offset="70%" stopColor="rgba(255,255,235,0.03)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.08)" />
         </radialGradient>
         <linearGradient id="clothV" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={c.clothDark} />
-          <stop offset="45%" stopColor={c.cloth} />
-          <stop offset="100%" stopColor={c.clothLight} />
+          <stop offset="0%" stopColor={T.dark} />
+          <stop offset="45%" stopColor={T.cloth} />
+          <stop offset="100%" stopColor={T.light} />
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={T.woodLight} />
+          <stop offset="50%" stopColor={T.wood} />
+          <stop offset="100%" stopColor={T.woodDark} />
         </linearGradient>
       </defs>
-      {rail && <path d={rail} fill="#101215" stroke={c.railEdge} strokeWidth={3} />}
-      {cushion && <path d={cushion} fill={c.cushion} />}
-      {cloth && <path d={cloth} fill={cam.tilt > 0 ? 'url(#clothV)' : c.cloth} />}
+      {rail && <path d={rail} fill="url(#wood)" stroke={T.woodDark} strokeWidth={3} />}
+      {cushion && <path d={cushion} fill={T.cushion} />}
+      {cloth && <path d={cloth} fill={cam.tilt > 0 ? 'url(#clothV)' : T.cloth} />}
       {cloth && (
         <>
           <clipPath id="clothClip"><path d={cloth} /></clipPath>
@@ -128,11 +134,11 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
         const v = camPt(cam, p);
         if (v.Z > ZMAX) return null;
         const [x, y] = persp(v);
-        return <circle key={`s${i}`} cx={x} cy={y} r={lw(p, 4)} fill={c.sight} opacity={0.7} />;
+        return <circle key={`s${i}`} cx={x} cy={y} r={lw(p, 4)} fill="#F4EBD6" opacity={0.95} />;
       })}
       {Object.values(POCKETS).map((p, i) => {
         const d = polyPath(cam, circlePts(p, 0.23));
-        return d ? <path key={`p${i}`} d={d} fill="#000" stroke="#2A2D33" strokeWidth={3} /> : null;
+        return d ? <path key={`p${i}`} d={d} fill="#0A0A0A" stroke="#1C1C1C" strokeWidth={3} /> : null;
       })}
       {step.zones?.map((z, i) => {
         const at = z.appearAt ?? 0;
@@ -140,7 +146,12 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
         const d = k > 0 ? polyPath(cam, rectPts(z.from, z.to)) : null;
         if (!d) return null;
         const col = toneColor(z.tone ?? 'gold');
-        return <path key={`z${i}`} d={d} opacity={k} fill={col} fillOpacity={0.18} stroke={col} strokeWidth={4} strokeDasharray="12 8" />;
+        return (
+          <g key={`z${i}`} opacity={k}>
+            <path d={d} fill="rgba(0,0,0,0.22)" stroke="rgba(0,0,0,0.45)" strokeWidth={10} />
+            <path d={d} fill={col} fillOpacity={0.22} stroke={col === c.good ? '#B9F5C9' : col} strokeWidth={5} strokeDasharray="14 8" />
+          </g>
+        );
       })}
       {step.guides?.map((g, i) => {
         const at = g.at ?? 0.2;
@@ -159,11 +170,14 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
         const k = interpolate(t, [at, at + 0.35], [0, 1], clamp);
         const d = k > 0 ? polyPath(cam, circlePts(g.at, R * (g.label ? 1.6 : 1) * k)) : null;
         if (!d) return null;
-        return <path key={`h${i}`} d={d} fill="rgba(0,0,0,0.25)" stroke={toneColor(g.tone ?? 'neutral')} strokeWidth={4} strokeDasharray="8 6" />;
+        return <path key={`h${i}`} d={d} fill="rgba(0,0,0,0.12)" stroke={toneColor(g.tone ?? 'neutral')} strokeWidth={4} strokeDasharray="8 6" />;
       })}
     </g>
   );
 };
+
+/** Bright, evenly lit tournament cloth (lesson videos): easy to read on a phone. */
+const T = { cloth: '#3A9E63', light: '#55B97A', dark: '#2A8550', cushion: '#2F8F57', wood: '#6B4329', woodLight: '#8A5A38', woodDark: '#3E2617' };
 
 const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -212,12 +226,12 @@ const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => n
             <stop offset="100%" stopColor={tone[2]} />
           </linearGradient>
         </defs>
-        <path
-          d={`M${A.x + nx * RA},${A.y + ny * RA} L${B.x + nx * RB},${B.y + ny * RB} A${RB},${RB} 0 0 1 ${B.x - nx * RB},${B.y - ny * RB} L${A.x - nx * RA},${A.y - ny * RA} A${RA},${RA} 0 0 1 ${A.x + nx * RA},${A.y + ny * RA} Z`}
-          fill={`url(#${id})`}
-          stroke="rgba(0,0,0,0.35)"
-          strokeWidth={1.5}
-        />
+        <g fill={`url(#${id})`}>
+          <polygon points={`${A.x + nx * RA},${A.y + ny * RA} ${B.x + nx * RB},${B.y + ny * RB} ${B.x - nx * RB},${B.y - ny * RB} ${A.x - nx * RA},${A.y - ny * RA}`} />
+          <circle cx={A.x} cy={A.y} r={RA} />
+          <circle cx={B.x} cy={B.y} r={RB} />
+        </g>
+      
       </g>
     ) });
   };
@@ -239,7 +253,7 @@ const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => n
     ) });
   };
   const skin: [string, string, string] = ['#E6B892', '#C8946E', '#8A5A3E'];
-  const sleeve: [string, string, string] = ['#3A4556', '#252D3A', '#12161D'];
+  const sleeve: [string, string, string] = ['#9AA3B0', '#727B88', '#4C535E'];
   const hair: [string, string, string] = ['#3A2C22', '#1E1611', '#0B0806'];
   const lS: J = [2.3, -0.5, 0.82];
   const rS: J = [2.5, 0.55, 0.9];
@@ -251,9 +265,10 @@ const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => n
     ) });
   }
   limb(lS, rS, 0.17, 0.17, sleeve, 'yoke', BODY_NEAR);
-  // Bridge arm: sleeve to the elbow, bare forearm down to an open bridge on the cloth.
-  limb(lS, [1.3, -0.45, 0.33], 0.12, 0.1, sleeve, 'lUpper', BODY_NEAR);
-  limb([1.3, -0.45, 0.33], [0.66, -0.12, 0.08], 0.085, 0.065, skin, 'lFore');
+  // Bridge arm: long sleeve down to the wrist, then an open bridge on the cloth.
+  limb(lS, [1.3, -0.45, 0.33], 0.12, 0.1, sleeve, 'lUpper');
+  limb([1.3, -0.45, 0.33], [0.72, -0.14, 0.1], 0.1, 0.08, sleeve, 'lFore');
+  limb([0.76, -0.15, 0.1], [0.6, -0.08, 0.07], 0.065, 0.06, skin, 'lWrist');
   blob([0.5, -0.03, 0.06], 0.12, skin, 'palm', 0.75);
   const fingers: [number, number][] = [[-0.15, 0.27], [-0.07, 0.23], [0.01, 0.22], [0.08, 0.25]];
   fingers.forEach(([side, reach], f) => limb([0.47, side * 0.6 - 0.02, 0.05], [0.47 - reach, side, 0.012], 0.03, 0.022, skin, `f${f}`));
@@ -331,10 +346,12 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
           <stop offset="100%" stopColor="#11151B" />
         </linearGradient>
         <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
+        <filter id="dof" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" /></filter>
         <radialGradient id="shade" cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.65)" />
-          <stop offset="35%" stopColor="rgba(255,255,255,0)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.45)" />
+          <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+          <stop offset="30%" stopColor="rgba(255,255,255,0.05)" />
+          <stop offset="75%" stopColor="rgba(0,0,0,0.12)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.5)" />
         </radialGradient>
       </defs>
       {step.ghosts?.map((g, i) => {
@@ -356,24 +373,32 @@ export const Stage3D: React.FC<{ step: Step; t: number; cam: Cam3; shooter: bool
         const r = r0 * p.k * b.scale;
         const n = id === 'cue' ? 0 : Number(id);
         const base = n === 0 ? '#F8F7F2' : BALL_COLORS[n > 8 ? n - 8 : n] ?? '#999';
+        const stripe = n > 8;
+        const cid = `bc${id}`;
         return (
           <g key={id} opacity={b.opacity}>
-            {ground && <ellipse cx={ground.x + r * 0.15} cy={ground.y + r * 0.1 * tiltCos} rx={r * 1.05} ry={r * Math.max(0.35, tiltCos)} fill="rgba(0,0,0,0.55)" filter="url(#soft)" />}
-            <circle cx={p.x} cy={p.y} r={r} fill={base} />
-            {n > 0 && (
-              <>
-                <circle cx={p.x} cy={p.y - r * 0.05} r={r * 0.46} fill="#FFF" />
-                <text x={p.x} y={p.y + r * 0.17} textAnchor="middle" fontFamily={font.body} fontWeight={800} fontSize={r * 0.62} fill="#111">{n}</text>
-              </>
-            )}
-            {n === 0 && <circle cx={p.x + r * 0.25} cy={p.y + r * 0.05} r={r * 0.13} fill="#E11D48" />}
-            <circle cx={p.x} cy={p.y} r={r} fill="url(#shade)" />
-            <ellipse cx={p.x - r * 0.38} cy={p.y - r * 0.42} rx={r * 0.16} ry={r * 0.11} fill="rgba(255,255,255,0.9)" />
-            <circle cx={p.x} cy={p.y} r={r - 1} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
+            {ground && <ellipse cx={ground.x + r * 0.12} cy={ground.y + r * 0.12 * tiltCos} rx={r * 1.0} ry={r * Math.max(0.32, tiltCos * 0.9)} fill="rgba(0,20,8,0.42)" filter="url(#soft)" />}
+            <clipPath id={cid}><circle cx={p.x} cy={p.y} r={r} /></clipPath>
+            <g clipPath={`url(#${cid})`}>
+              <circle cx={p.x} cy={p.y} r={r} fill={stripe ? '#FBFAF5' : base} />
+              {stripe && <rect x={p.x - r} y={p.y - r * 0.52} width={r * 2} height={r * 1.04} fill={base} />}
+              {n > 0 && (
+                <>
+                  <circle cx={p.x} cy={p.y - r * 0.04} r={r * 0.44} fill="#FFF" />
+                  <text x={p.x} y={p.y + r * 0.16} textAnchor="middle" fontFamily={font.body} fontWeight={800} fontSize={r * (n > 9 ? 0.5 : 0.58)} fill="#111">{n}</text>
+                </>
+              )}
+              {n === 0 && <circle cx={p.x + r * 0.28} cy={p.y + r * 0.08} r={r * 0.12} fill="#E11D48" />}
+              <circle cx={p.x} cy={p.y} r={r} fill="url(#shade)" />
+              <ellipse cx={p.x} cy={p.y + r * 0.95} rx={r * 0.8} ry={r * 0.35} fill="rgba(80,190,120,0.35)" filter="url(#soft)" />
+            </g>
+            <ellipse cx={p.x - r * 0.34} cy={p.y - r * 0.44} rx={r * 0.22} ry={r * 0.13} fill="rgba(255,255,255,0.95)" transform={`rotate(-25 ${p.x - r * 0.34} ${p.y - r * 0.44})`} />
+            <circle cx={p.x - r * 0.12} cy={p.y - r * 0.6} r={r * 0.05} fill="rgba(255,255,255,0.9)" />
+            <circle cx={p.x} cy={p.y} r={r - 0.5} fill="none" stroke="rgba(0,0,0,0.25)" strokeWidth={1.5} />
           </g>
         );
       })}
-      {figure}
+      <g filter="url(#dof)">{figure}</g>
       {cueEl}
       {step.labels?.map((l, i) => {
         const k = interpolate(t, [l.appearAt, l.appearAt + 0.3], [0, 1], clamp);

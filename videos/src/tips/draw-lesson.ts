@@ -23,7 +23,7 @@ const drawShot = (from: Pt, strike: number, d: number) => [
 ];
 
 const shot = {
-  pov: (focus: Pt, scale = 2.2): Shot => ({ at: 0, view: 'low', focus, look: ob, scale, shooter: true, height: 0.64 }),
+  pov: (focus: Pt, scale = 2.2): Shot => ({ at: 0, view: 'low', focus, look: ob, scale, shooter: true, height: 0.66, tilt: 72 }),
   top: (focus: Pt, scale = 2.3): Shot => ({ at: 0, view: 'top', focus, scale }),
 };
 
@@ -42,7 +42,7 @@ export const drawLesson: Tip = {
       caption: 'You hit low. It dies.',
       voice: 'You hit low for draw, and the cue ball just dies.',
       seconds: 3.5,
-      shots: [shot.pov(far, 2.0)],
+      shots: [shot.pov(far, 2.8)],
       balls: { cue: far, '1': ob },
       cue: { toward: contact, strikeAt: 0.5 },
       moves: drawShot(far, 0.5, 0.15),

@@ -291,7 +291,7 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
         <div
           style={{
             position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: VIEW_H, overflow: 'hidden',
-            background: 'radial-gradient(ellipse at 50% 60%, #15181D 0%, #07080A 75%)', perspective: 1100, perspectiveOrigin: '540px 240px',
+            background: 'radial-gradient(ellipse at 50% 55%, #4A3F38 0%, #2A231F 45%, #120F0D 85%)', perspective: 1100, perspectiveOrigin: '540px 240px',
           }}
         >
           {tl.steps.map(({ step, from, dur }, i) => {
@@ -303,7 +303,7 @@ const Visuals: React.FC<{ tip: Tip; tl: Timeline }> = ({ tip, tl }) => {
             );
           })}
           <AbsoluteFill style={{ background: '#fff', opacity: flash }} />
-          <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(7,8,10,0.55) 0%, rgba(7,8,10,0) 18%, rgba(7,8,10,0) 70%, rgba(7,8,10,0.6) 100%)' }} />
+          <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(7,8,10,0.45) 0%, rgba(7,8,10,0) 14%, rgba(7,8,10,0) 78%, rgba(7,8,10,0.4) 100%)' }} />
         </div>
       ) : (
         <div style={{ position: 'absolute', left: 0, width: 1080, top: TABLE_TOP, height: TABLE_H }}>

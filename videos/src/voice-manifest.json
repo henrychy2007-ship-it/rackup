@@ -1,0 +1,362 @@
+{
+  "stop-shot": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Stop scratching on straight shots. Your cue ball’s rolling when it should be sliding.",
+        "seconds": 4.42
+      },
+      {
+        "text": "Line up the cue ball, the object ball and the pocket in one straight line.",
+        "seconds": 4.14
+      },
+      {
+        "text": "Hit center or a hair below. No top spin.",
+        "seconds": 2.62
+      },
+      {
+        "text": "Smooth, firm stroke, and the cue ball stops dead.",
+        "seconds": 2.85
+      },
+      {
+        "text": "Now pot five in a row from each spot and keep moving back.",
+        "seconds": 3.47
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "90-30-rule": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Your cue ball keeps scratching on cut shots. It’s not bad luck.",
+        "seconds": 3.73
+      },
+      {
+        "text": "Hit it with stun and the cue ball leaves at ninety degrees, right down the tangent line.",
+        "seconds": 4.97
+      },
+      {
+        "text": "Use follow and it bends forward, about thirty degrees off your aim line. No scratch.",
+        "seconds": 5.12
+      },
+      {
+        "text": "Use draw and it bends back past ninety. More draw, more bend.",
+        "seconds": 3.86
+      },
+      {
+        "text": "Drill time. Call stun, follow or draw, point where it’ll stop, then shoot.",
+        "seconds": 4.06
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "call-it-half-ball": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Rolling cue ball, half-ball cut. A, B or C? Lock it in.",
+        "seconds": 3.79
+      },
+      {
+        "text": "Most players say A, down the tangent line. That’s only true with stun.",
+        "seconds": 3.82
+      },
+      {
+        "text": "It’s B. It bends about thirty degrees. That’s Doctor Dave’s thirty degree rule.",
+        "seconds": 4.58
+      },
+      {
+        "text": "The fix: make a peace sign. One finger on your aim line, the other shows where the white goes.",
+        "seconds": 5.2
+      },
+      {
+        "text": "Score it RackUp style: two points for the pot and the box. Keep missing the box? Are you hitting it too hard?",
+        "seconds": 6.25
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "throw": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Slow cut. Perfect aim.",
+        "seconds": 1.46
+      },
+      {
+        "text": "Still rattles the jaw. Thick.",
+        "seconds": 1.72
+      },
+      {
+        "text": "Your aim was never the problem.",
+        "seconds": 1.69
+      },
+      {
+        "text": "Doctor Dave filmed this at high speed.",
+        "seconds": 2.04
+      },
+      {
+        "text": "At contact the balls grip, and the cue ball drags the object ball with it.",
+        "seconds": 4.35
+      },
+      {
+        "text": "It’s called throw.",
+        "seconds": 1
+      },
+      {
+        "text": "One. Aim a touch thinner.",
+        "seconds": 1.14
+      },
+      {
+        "text": "Two. Hit it firmer. Slow shots throw most.",
+        "seconds": 2.54
+      },
+      {
+        "text": "Three. Roll the cue ball. Follow throws less.",
+        "seconds": 2.65
+      },
+      {
+        "text": "The mistake? Changing your aim every shot.",
+        "seconds": 2.23
+      },
+      {
+        "text": "RackUp drill. Ten slow cuts, a touch thin. How many drop?",
+        "seconds": 3.56
+      },
+      {
+        "text": "That’s lesson three. Four is tomorrow.",
+        "seconds": 2.24
+      },
+      {
+        "text": "Your turn. Thick or thin? Comment it.",
+        "seconds": 1.85
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.11
+      }
+    ]
+  },
+  "rules-scratch-8": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "You’re on the eight. And you scratch.",
+        "seconds": 1.65
+      },
+      {
+        "text": "Half the bar says you lost. The other half says ball in hand.",
+        "seconds": 3.47
+      },
+      {
+        "text": "Rule one. The eight goes in and you scratch? That’s a loss, everywhere.",
+        "seconds": 3.64
+      },
+      {
+        "text": "Rule two. You miss the eight and scratch. That’s where the rules split.",
+        "seconds": 3.6
+      },
+      {
+        "text": "World rules, WPA and BCA: only a foul, ball in hand. APA league: it’s a loss.",
+        "seconds": 6.45
+      },
+      {
+        "text": "The fix: agree on the rules before you break. Ten seconds saves the argument.",
+        "seconds": 4.7
+      },
+      {
+        "text": "Even better? Don’t scratch. On a straight eight, stop the cue ball dead.",
+        "seconds": 3.81
+      },
+      {
+        "text": "RackUp drill. Ten straight eight-balls, stop the white dead. How many stop?",
+        "seconds": 4.27
+      },
+      {
+        "text": "That’s lesson four. Five is tomorrow.",
+        "seconds": 2.27
+      },
+      {
+        "text": "Your turn. Where you play, is it a loss or ball in hand? Comment it.",
+        "seconds": 3.78
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.11
+      }
+    ]
+  },
+  "squirt": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Using side spin? Your aim just moved. Dead straight shot, add right english, and it misses.",
+        "seconds": 5.51
+      },
+      {
+        "text": "Side spin pushes the cue ball off your line, the opposite way. That’s squirt. The longer the shot, the bigger the miss.",
+        "seconds": 6.91
+      },
+      {
+        "text": "The fix. Aim at center first, then pivot from your back hand to add the spin. The pivot cancels the squirt.",
+        "seconds": 6.13
+      },
+      {
+        "text": "Drill. Same shot three ways. Center, left, then right english. Make all three in a row.",
+        "seconds": 5.1
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "leave-an-angle": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Straight-in shots are a trap. Dead straight on the one, pot it, stop, and now you’re stuck.",
+        "seconds": 4.58
+      },
+      {
+        "text": "A pro leaves an angle on the one. Now the cue ball has somewhere to go, right into shape for the two.",
+        "seconds": 5.84
+      },
+      {
+        "text": "Straight in, the cue ball can only go forward or back. An angle opens up the whole table.",
+        "seconds": 5.45
+      },
+      {
+        "text": "Drill. Pot the one and land in the box. Ten tries. Comment your score.",
+        "seconds": 3.92
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "lag-drill": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Can you score six out of ten on this? Up and back, stop inside the first diamond. Most players come up short.",
+        "seconds": 6.33
+      },
+      {
+        "text": "Cue ball on the head string. One rail, and it can’t touch the head rail on the way back.",
+        "seconds": 4.85
+      },
+      {
+        "text": "The secret is a smooth stroke every time. Change the length of your backswing, not how hard you hit.",
+        "seconds": 5.59
+      },
+      {
+        "text": "Ten tries. Six is Silver, eight is Gold. Comment your score.",
+        "seconds": 3.73
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "draw-dies": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "Your draw shot dies because of speed, not spin. You hit it low, and it still rolls forward.",
+        "seconds": 5.39
+      },
+      {
+        "text": "Backspin wears off on the cloth. A slow ball on a long trip is rolling by the time it gets there.",
+        "seconds": 5.61
+      },
+      {
+        "text": "Same low tip, more speed. The spin survives the trip, and the cue ball comes back.",
+        "seconds": 4.81
+      },
+      {
+        "text": "Drill. Start one diamond apart and draw back a diamond. Make it three times, then add a diamond.",
+        "seconds": 5.93
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  },
+  "draw-lesson": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "You hit low for draw, and the cue ball just dies.",
+        "seconds": 2.91
+      },
+      {
+        "text": "So you hit lower, harder. It still dies. It’s not your spin.",
+        "seconds": 3.37
+      },
+      {
+        "text": "Every inch the cue ball slides, the cloth rubs backspin off it.",
+        "seconds": 3.8
+      },
+      {
+        "text": "From far away, most of your draw is gone before it even gets there.",
+        "seconds": 3.63
+      },
+      {
+        "text": "One. Hit low, but stay inside the miscue limit.",
+        "seconds": 2.65
+      },
+      {
+        "text": "Two. Cue speed, not muscle. A quicker stroke gets the spin there alive.",
+        "seconds": 4
+      },
+      {
+        "text": "Three. Follow through. Let the cue keep going after contact.",
+        "seconds": 3.59
+      },
+      {
+        "text": "The mistake? A short jab. It feels powerful, and it kills the draw.",
+        "seconds": 3.98
+      },
+      {
+        "text": "RackUp drill. The draw ladder. Draw back to one diamond, then two, then three. How far can you go?",
+        "seconds": 5.81
+      },
+      {
+        "text": "That’s lesson four. Five is tomorrow.",
+        "seconds": 2.27
+      },
+      {
+        "text": "Your turn. How many diamonds can you draw it? Comment it.",
+        "seconds": 2.9
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "rackup-videos",
+  "private": true,
+  "description": "Short-form pool tip videos (Remotion). Each tip is a data file in src/tips/.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "still": "remotion still",
+    "typecheck": "tsc --noEmit",
+    "voice": "tsx scripts/voice.mts",
+    "sfx": "python3 scripts/make_sfx.py public/sfx"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/fonts": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "kokoro-js": "^1.2.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

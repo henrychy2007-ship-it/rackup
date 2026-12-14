@@ -1,0 +1,47 @@
+# Generates tip voiceovers (Kokoro TTS) and commits them back, so videos can be rendered
+# anywhere without downloading the voice model. Runs when a tip changes, or by hand.
+name: Tip voiceovers
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'videos/src/tips/**'
+      - 'videos/scripts/voice.mts'
+      - '.github/workflows/tip-voice.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tip-voice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: videos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: videos/package-lock.json
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: videos/node_modules/@huggingface/transformers/.cache
+          key: kokoro-82m-v1.0-q8
+      - run: npm run voice
+      - name: Commit voiceovers
+        run: |
+          git add public/voice src/voice-manifest.json
+          if git diff --cached --quiet; then echo "Voiceovers up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Generate tip voiceovers"
+          git push

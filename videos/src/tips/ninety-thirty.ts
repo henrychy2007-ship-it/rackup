@@ -1,0 +1,102 @@
+import { add, along, POCKETS, scale } from '../geo';
+import { curveMoves } from '../paths';
+import type { Tip } from '../types';
+import { FOLLOW_END, INLINE_CTA } from './shared/brand';
+import { aimDir, cb, contact, drawEnd, followDir, followEnd, ob, pocket, shot, stunEnd, tan } from './shared/half-ball-cut';
+
+const s0 = shot(0.9);
+const s1 = shot(1.4);
+const s2 = shot(1.4);
+const s3 = shot(1.4);
+
+export const ninetyThirty: Tip = {
+  id: '90-30-rule',
+  title: 'THE 90/30 RULE',
+  kicker: 'RACKUP TIPS · GOLD',
+  hook: 'SCRATCHING ON CUT SHOTS?',
+  inlineCta: INLINE_CTA,
+  tier: 'gold',
+  steps: [
+    {
+      label: 'THE PROBLEM',
+      caption: 'Your cue ball keeps *scratching on cut shots*. It’s not bad luck.',
+      voice: 'Your cue ball keeps scratching on cut shots. It’s not bad luck.',
+      seconds: 3.6,
+      balls: { cue: cb, '1': ob },
+      cue: s0.cue,
+      moves: [s0.cueToContact, s0.objectMove, { ball: 'cue', to: POCKETS.footBottom, pocket: 'footBottom', at: 1.2, dur: 1.25, ease: 'roll' }],
+      contact: { x: 0, y: 0, tone: 'gold', note: 'Center ball' },
+      result: { title: 'SCRATCH', sub: 'Saw it too late', tone: 'bad', appearAt: 2.5 },
+    },
+    {
+      label: 'STUN = 90°',
+      caption: 'No spin at contact: the cue ball leaves at *90°*, down the *tangent line*.',
+      voice: 'Hit it with stun and the cue ball leaves at ninety degrees, right down the tangent line.',
+      seconds: 5,
+      balls: { cue: cb, '1': ob },
+      cue: s1.cue,
+      guides: [
+        { from: contact, to: along(ob, pocket, 1.2), tone: 'object', at: 0.2 },
+        { from: contact, to: add(contact, scale(tan, 2.6)), tone: 'cue', at: 0.6 },
+      ],
+      labels: [{ text: '90°', at: add(contact, scale(tan, 0.15)), tone: 'gold', appearAt: 1.0 }],
+      moves: [s1.cueToContact, s1.objectMove, { ball: 'cue', to: stunEnd, at: 1.7, dur: 1.4, ease: 'roll' }],
+      contact: { x: 0, y: -0.15, tone: 'good', note: 'Stun: no spin at contact' },
+      result: { title: '90°', sub: 'Along the tangent line', tone: 'gold', appearAt: 2.6 },
+    },
+    {
+      label: 'FOLLOW ≈ 30°',
+      caption: 'Follow bends it *forward*, to about *30°* off your aim line.',
+      voice: 'Use follow and it bends forward, about thirty degrees off your aim line. No scratch.',
+      seconds: 5,
+      balls: { cue: cb, '1': ob },
+      cue: s2.cue,
+      guides: [
+        { from: cb, to: add(contact, scale(aimDir, 1.7)), tone: 'cue', at: 0.2 },
+        { from: contact, to: add(contact, scale(followDir, 1.7)), tone: 'good', at: 0.7 },
+      ],
+      labels: [{ text: '30°', at: add(contact, scale(followDir, 1.0)), tone: 'good', appearAt: 1.0 }],
+      moves: [
+        s2.cueToContact,
+        s2.objectMove,
+        ...curveMoves('cue', contact, add(contact, scale(tan, 0.35)), followEnd, 1.7, 1.5),
+      ],
+      contact: { x: 0, y: 0.55, tone: 'good', note: 'Above center' },
+      result: { title: '30° OFF AIM', sub: 'Half-ball hit, natural roll', tone: 'good', appearAt: 2.7 },
+    },
+    {
+      label: 'DRAW > 90°',
+      caption: 'Draw bends it *back past 90°*. More draw, more bend.',
+      voice: 'Use draw and it bends back past ninety. More draw, more bend.',
+      seconds: 5,
+      balls: { cue: cb, '1': ob },
+      cue: s3.cue,
+      guides: [{ from: contact, to: add(contact, scale(tan, 2.4)), tone: 'cue', at: 0.2 }],
+      labels: [{ text: '90°', at: add(contact, scale(tan, 1.7)), tone: 'neutral', appearAt: 0.6 }],
+      moves: [
+        s3.cueToContact,
+        s3.objectMove,
+        ...curveMoves('cue', contact, add(contact, scale(tan, 1.1)), drawEnd, 1.7, 1.6),
+      ],
+      contact: { x: 0, y: -0.6, tone: 'good', note: 'Below center' },
+      result: { title: 'PAST 90°', sub: 'Draw pulls it back', tone: 'gold', appearAt: 2.8 },
+    },
+    {
+      label: 'DRILL',
+      caption: '*Call it*: stun, follow or draw. *Point* where it stops. Then shoot.',
+      voice: 'Drill time. Call stun, follow or draw, point where it’ll stop, then shoot.',
+      seconds: 5.5,
+      balls: { cue: cb, '1': ob },
+      cue: { toward: contact },
+      guides: [{ from: ob, to: pocket, tone: 'object', at: 0.1 }],
+      ghosts: [
+        { at: followEnd, label: 'F', tone: 'good', appearAt: 0.5 },
+        { at: stunEnd, label: 'S', tone: 'gold', appearAt: 0.9 },
+        { at: drawEnd, label: 'D', tone: 'gold', appearAt: 1.3 },
+      ],
+      result: { title: 'CALL IT', sub: '10 shots · score your calls', tone: 'gold', appearAt: 1.8 },
+    },
+  ],
+  endCard: FOLLOW_END,
+};
+

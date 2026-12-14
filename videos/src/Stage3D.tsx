@@ -168,11 +168,6 @@ const FlatLayer: React.FC<{ step: Step; t: number; cam: Cam3 }> = ({ step, t, ca
 const toneColor = (t: Tone | undefined) => (t === 'bad' ? c.bad : t === 'good' ? c.good : t === 'gold' ? c.gold : c.text);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
-const SKIN = '#C8946E';
-const SKIN_D = '#9C6B4C';
-const SHIRT = '#1E2530';
-const SLEEVE = '#252D3A';
-const HAIR = '#17120F';
 
 /** A right-handed player bent over the shot, built from projected 3D joints so it holds up from any camera angle. */
 const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => number }> = ({ cam, tip, dir, cueH }) => {
@@ -180,59 +175,99 @@ const Player: React.FC<{ cam: Cam3; tip: Pt; dir: Pt; cueH: (along: number) => n
   const at = (along: number, side: number): Pt => add(add(tip, scale(dir, -along)), scale(right, side));
   const P = (along: number, side: number, h: number) => project(cam, at(along, side), h);
   const px = (w: number, k: number) => w * S * cam.s * k;
-  const ok = (p: ReturnType<typeof project>) => p && p.k < 2.4;
+  // Parts this close to the lens (the head and shoulders in a shooter's POV) are the viewer: skip them.
+  const NEAR = 2.4;
+  const BODY_NEAR = 1.3;
+  const ok = (p: ReturnType<typeof project>, lim = NEAR) => !!p && p.k < lim;
   type J = [number, number, number];
   const parts: { k: number; el: React.ReactNode }[] = [];
-  const limb = (a: J, b: J, w: number, fill: string, key: string) => {
-    // Walk the far end toward the near one until both ends sit in front of the camera.
+  const lerpJ = (a: J, b: J, u: number): J => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  /** A tapered, shaded limb from joint a (radius ra) to joint b (radius rb), radii in diamonds. */
+  const limb = (a: J, b: J, ra: number, rb: number, tone: [string, string, string], key: string, lim = NEAR) => {
     let A = P(...a);
     let B = P(...b);
-    if (!ok(A) && !ok(B)) return;
+    if (!ok(A, lim) && !ok(B, lim)) return;
     let u = 0;
-    while (!ok(B) && u < 1) { u += 0.1; B = P(b[0] + (a[0] - b[0]) * u, b[1] + (a[1] - b[1]) * u, b[2] + (a[2] - b[2]) * u); }
+    while (!ok(B, lim) && u < 1) { u += 0.08; B = P(...lerpJ(b, a, u)); }
     u = 0;
-    while (!ok(A) && u < 1) { u += 0.1; A = P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u); }
+    while (!ok(A, lim) && u < 1) { u += 0.08; A = P(...lerpJ(a, b, u)); }
     if (!A || !B) return;
-    const k = (A.k + B.k) / 2;
-    parts.push({ k, el: (
+    const RA = px(ra, A.k);
+    const RB = px(rb, B.k);
+    const dx = B.x - A.x;
+    const dy = B.y - A.y;
+    const L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L;
+    const ny = dx / L;
+    const mx = (A.x + B.x) / 2;
+    const my = (A.y + B.y) / 2;
+    const r = Math.max(RA, RB);
+    const id = `lg-${key}`;
+    parts.push({ k: (A.k + B.k) / 2, el: (
       <g key={key}>
-        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="rgba(0,0,0,0.35)" strokeWidth={px(w, k) + 6} strokeLinecap="round" />
-        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={fill} strokeWidth={px(w, k)} strokeLinecap="round" />
-        <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="rgba(255,255,255,0.10)" strokeWidth={px(w, k) * 0.25} strokeLinecap="round" transform={`translate(${-px(w, k) * 0.25} ${-px(w, k) * 0.25})`} />
+        <defs>
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={mx + nx * r} y1={my + ny * r} x2={mx - nx * r} y2={my - ny * r}>
+            <stop offset="0%" stopColor={tone[0]} />
+            <stop offset="45%" stopColor={tone[1]} />
+            <stop offset="100%" stopColor={tone[2]} />
+          </linearGradient>
+        </defs>
+        <path
+          d={`M${A.x + nx * RA},${A.y + ny * RA} L${B.x + nx * RB},${B.y + ny * RB} A${RB},${RB} 0 0 1 ${B.x - nx * RB},${B.y - ny * RB} L${A.x - nx * RA},${A.y - ny * RA} A${RA},${RA} 0 0 1 ${A.x + nx * RA},${A.y + ny * RA} Z`}
+          fill={`url(#${id})`}
+          stroke="rgba(0,0,0,0.35)"
+          strokeWidth={1.5}
+        />
       </g>
     ) });
   };
-  const blob = (c0: J, r: number, fill: string, key: string, ry = 1) => {
+  const blob = (c0: J, r: number, tone: [string, string, string], key: string, ry = 1, lim = NEAR) => {
     const p = P(...c0);
-    if (!ok(p)) return;
-    parts.push({ k: p!.k, el: <ellipse key={key} cx={p!.x} cy={p!.y} rx={px(r, p!.k)} ry={px(r * ry, p!.k)} fill={fill} /> });
+    if (!ok(p, lim)) return;
+    const id = `bg-${key}`;
+    parts.push({ k: p!.k, el: (
+      <g key={key}>
+        <defs>
+          <radialGradient id={id} cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stopColor={tone[0]} />
+            <stop offset="55%" stopColor={tone[1]} />
+            <stop offset="100%" stopColor={tone[2]} />
+          </radialGradient>
+        </defs>
+        <ellipse cx={p!.x} cy={p!.y} rx={px(r, p!.k)} ry={px(r * ry, p!.k)} fill={`url(#${id})`} stroke="rgba(0,0,0,0.3)" strokeWidth={1.5} />
+      </g>
+    ) });
   };
+  const skin: [string, string, string] = ['#E6B892', '#C8946E', '#8A5A3E'];
+  const sleeve: [string, string, string] = ['#3A4556', '#252D3A', '#12161D'];
+  const hair: [string, string, string] = ['#3A2C22', '#1E1611', '#0B0806'];
   const lS: J = [2.3, -0.5, 0.82];
   const rS: J = [2.5, 0.55, 0.9];
-  // Torso as a shaded quad between the shoulders and hips.
   const quad = [lS, rS, [3.9, 0.42, 0.78] as J, [3.8, -0.4, 0.72] as J].map((j) => P(...j));
-  if (quad.every(ok)) {
+  if (quad.every((q) => ok(q, BODY_NEAR))) {
     const k = quad.reduce((n, q) => n + q!.k, 0) / 4;
     parts.push({ k: k - 0.01, el: (
       <path key="torso" d={`M${quad.map((q) => `${q!.x},${q!.y}`).join(' L')} Z`} fill="url(#shirt)" stroke="rgba(255,255,255,0.12)" strokeWidth={3} strokeLinejoin="round" />
     ) });
   }
-  limb(lS, rS, 0.3, SHIRT, 'yoke');
-  // Bridge arm and hand.
-  limb(lS, [1.3, -0.45, 0.33], 0.21, SLEEVE, 'lUpper');
-  limb([1.3, -0.45, 0.33], [0.62, -0.12, 0.07], 0.14, SKIN, 'lFore');
-  blob([0.48, -0.02, 0.05], 0.13, SKIN_D, 'palm', 0.7);
-  for (let f = 0; f < 4; f++) limb([0.48, -0.08 + f * 0.05, 0.05], [0.24, -0.16 + f * 0.09, 0.01], 0.045, SKIN, `f${f}`);
-  limb([0.5, 0.06, 0.06], [0.36, 0.05, 0.1], 0.05, SKIN, 'thumb');
-  // Cue arm hangs straight down to the grip.
-  limb(rS, [2.95, 0.55, 1.3], 0.22, SLEEVE, 'rUpper');
-  limb([2.95, 0.55, 1.3], [3.55, 0.04, cueH(3.55) + 0.06], 0.15, SKIN, 'rFore');
-  blob([3.58, 0.03, cueH(3.58)], 0.11, SKIN_D, 'grip', 1.2);
-  // Head down over the cue: neck, face, hair, ear.
-  limb([2.2, 0, 0.84], [1.98, 0, 0.8], 0.16, SKIN_D, 'neck');
-  blob([1.8, 0, 0.78], 0.27, SKIN, 'face', 1.12);
-  blob([1.9, 0, 0.9], 0.27, HAIR, 'hair', 0.9);
-  blob([1.95, 0.25, 0.8], 0.06, SKIN_D, 'ear', 1.4);
+  limb(lS, rS, 0.17, 0.17, sleeve, 'yoke', BODY_NEAR);
+  // Bridge arm: sleeve to the elbow, bare forearm down to an open bridge on the cloth.
+  limb(lS, [1.3, -0.45, 0.33], 0.12, 0.1, sleeve, 'lUpper', BODY_NEAR);
+  limb([1.3, -0.45, 0.33], [0.66, -0.12, 0.08], 0.085, 0.065, skin, 'lFore');
+  blob([0.5, -0.03, 0.06], 0.12, skin, 'palm', 0.75);
+  const fingers: [number, number][] = [[-0.15, 0.27], [-0.07, 0.23], [0.01, 0.22], [0.08, 0.25]];
+  fingers.forEach(([side, reach], f) => limb([0.47, side * 0.6 - 0.02, 0.05], [0.47 - reach, side, 0.012], 0.03, 0.022, skin, `f${f}`));
+  // Thumb up against the shaft makes the V the cue slides through.
+  limb([0.52, 0.07, 0.06], [0.36, 0.045, 0.12], 0.032, 0.026, skin, 'thumb');
+  // Cue arm hangs from the shoulder to the grip.
+  limb(rS, [2.95, 0.55, 1.3], 0.12, 0.1, sleeve, 'rUpper', BODY_NEAR);
+  limb([2.95, 0.55, 1.3], [3.55, 0.04, cueH(3.55) + 0.06], 0.085, 0.065, skin, 'rFore', BODY_NEAR);
+  blob([3.58, 0.03, cueH(3.58)], 0.1, skin, 'grip', 1.2, BODY_NEAR);
+  // Head bowed over the cue.
+  limb([2.2, 0, 0.84], [1.98, 0, 0.8], 0.09, 0.08, skin, 'neck', BODY_NEAR);
+  blob([1.8, 0, 0.78], 0.25, skin, 'face', 1.12, BODY_NEAR);
+  blob([1.9, 0, 0.9], 0.26, hair, 'hair', 0.88, BODY_NEAR);
+  blob([1.95, 0.24, 0.8], 0.055, skin, 'ear', 1.4, BODY_NEAR);
   parts.sort((x, y) => x.k - y.k);
   return <g>{parts.map((p) => p.el)}</g>;
 };

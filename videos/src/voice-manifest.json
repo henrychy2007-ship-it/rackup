@@ -304,5 +304,59 @@
         "seconds": 2.15
       }
     ]
+  },
+  "draw-lesson": {
+    "voice": "am_michael",
+    "speed": 1.15,
+    "lines": [
+      {
+        "text": "You hit low for draw, and the cue ball just dies.",
+        "seconds": 2.91
+      },
+      {
+        "text": "So you hit lower, harder. It still dies. It’s not your spin.",
+        "seconds": 3.37
+      },
+      {
+        "text": "Every inch the cue ball slides, the cloth rubs backspin off it.",
+        "seconds": 3.8
+      },
+      {
+        "text": "From far away, most of your draw is gone before it even gets there.",
+        "seconds": 3.63
+      },
+      {
+        "text": "One. Hit low, but stay inside the miscue limit.",
+        "seconds": 2.65
+      },
+      {
+        "text": "Two. Cue speed, not muscle. A quicker stroke gets the spin there alive.",
+        "seconds": 4
+      },
+      {
+        "text": "Three. Follow through. Let the cue keep going after contact.",
+        "seconds": 3.59
+      },
+      {
+        "text": "The mistake? A short jab. It feels powerful, and it kills the draw.",
+        "seconds": 3.98
+      },
+      {
+        "text": "RackUp drill. The draw ladder. Draw back to one diamond, then two, then three. How far can you go?",
+        "seconds": 5.81
+      },
+      {
+        "text": "That’s lesson four. Five is tomorrow.",
+        "seconds": 2.27
+      },
+      {
+        "text": "Your turn. How many diamonds can you draw it? Comment it.",
+        "seconds": 2.9
+      },
+      {
+        "text": "Follow, and join the waitlist in bio.",
+        "seconds": 2.15
+      }
+    ]
   }
 }
